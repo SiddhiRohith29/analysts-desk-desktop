@@ -1,0 +1,1314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Analyst's Desk — Job Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Hanken+Grotesk:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{ --ink:#0e1013; --panel:#16191f; --line:#262a32; --text:#ece7dd; --mut:#9a9ea7;
+    --gold:#e0b341; --teal:#4fb6a8; --green:#7bc47f; --orange:#d98c5f;
+    --serif:'Fraunces',Georgia,serif; --sans:'Hanken Grotesk',-apple-system,system-ui,sans-serif; --mono:'IBM Plex Mono',ui-monospace,monospace; }
+  *{box-sizing:border-box;} html,body{margin:0;}
+  body{ min-height:100vh; background:radial-gradient(1200px 600px at 80% -10%,#1c2230 0%,var(--ink) 55%); color:var(--text); font-family:var(--sans); padding:28px clamp(14px,4vw,46px) 70px; }
+  a{text-decoration:none;color:inherit;}
+  button{cursor:pointer;font-family:var(--sans);}
+  input,select,textarea{font-family:var(--sans);}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--teal)!important;}
+  ::-webkit-scrollbar{width:9px;height:9px;}::-webkit-scrollbar-thumb{background:#2c313a;border-radius:6px;}::-webkit-scrollbar-track{background:transparent;}
+  input[type=range]{-webkit-appearance:none;height:4px;border-radius:4px;background:#2c313a;width:100%;}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;border-radius:50%;background:var(--gold);cursor:pointer;box-shadow:0 0 0 4px rgba(224,179,65,.15);}
+
+  .kicker{font-family:var(--mono);font-size:11px;letter-spacing:3px;color:var(--teal);}
+  .h1{font-family:var(--serif);font-weight:600;font-size:clamp(30px,5vw,46px);margin:6px 0 4px;letter-spacing:-.5px;}
+  .sub{color:var(--mut);font-size:14px;}
+  header{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:22px;}
+  .statRow{display:flex;gap:10px;flex-wrap:wrap;}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 16px;min-width:80px;}
+  .stat .v{font-family:var(--serif);font-size:24px;font-weight:700;line-height:1;}
+  .stat .l{font-size:11px;color:var(--mut);margin-top:3px;font-family:var(--mono);letter-spacing:.5px;}
+  .toolbar{display:flex;gap:10px;align-items:center;margin:18px 0;flex-wrap:wrap;}
+  .gbtn{display:inline-flex;align-items:center;gap:7px;background:var(--panel);color:var(--text);border:1px solid var(--line);padding:9px 14px;border-radius:9px;font-size:13.5px;font-weight:500;}
+  .gbtn.primary{background:var(--gold);color:#1a1407;border:none;font-weight:700;}
+  .gbtn.warn{background:transparent;color:var(--orange);border:1px solid #3a2a26;}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px;}
+  .ptitle{display:flex;align-items:center;gap:8px;font-family:var(--serif);font-size:18px;font-weight:600;}
+  .note{color:var(--mut);font-size:13px;line-height:1.5;margin:8px 0 0;}
+  textarea{width:100%;min-height:150px;margin-top:12px;background:var(--ink);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:14px;font-family:var(--mono);font-size:12.5px;line-height:1.6;resize:vertical;}
+  .up{display:inline-flex;align-items:center;gap:7px;background:#1d2733;color:var(--teal);border:1px solid #2c3a44;padding:9px 14px;border-radius:9px;font-size:13px;font-weight:500;}
+  .searchWrap{display:flex;align-items:center;gap:10px;background:var(--ink);border:1px solid var(--line);border-radius:10px;padding:11px 14px;}
+  .searchWrap input{flex:1;background:transparent;border:none;color:var(--text);font-size:14.5px;}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;margin-top:16px;}
+  .sect{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);}
+  .flabel{font-size:11px;color:var(--mut);font-family:var(--mono);letter-spacing:.5px;margin-bottom:9px;}
+  .chipwrap{display:flex;flex-wrap:wrap;gap:8px;}
+  select{width:100%;background:var(--ink);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:9px 11px;font-size:13.5px;}
+  .chip{background:var(--ink);color:var(--mut);border:1px solid var(--line);padding:7px 13px;border-radius:20px;font-size:12.5px;}
+  .chip.on{background:rgba(79,182,168,.13);color:#7fd6c8;border:1px solid #2f5a54;font-weight:600;}
+  .clear{background:transparent;color:var(--mut);border:none;font-size:12px;text-decoration:underline;font-family:var(--mono);}
+  .list{display:flex;flex-direction:column;gap:14px;}
+  .empty{text-align:center;color:var(--mut);padding:50px 20px;font-family:var(--mono);font-size:13.5px;}
+  .card{display:flex;gap:20px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;animation:rise .45s cubic-bezier(.2,.7,.3,1) both;transition:border-color .2s,transform .2s;}
+  .card:hover{border-color:#3a4150;transform:translateY(-2px);}
+  @keyframes rise{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:none;}}
+  .mcol{width:84px;flex-shrink:0;text-align:center;}
+  .score{font-family:var(--serif);font-weight:700;font-size:34px;line-height:1;}
+  .sbarbg{height:5px;background:#2c313a;border-radius:4px;margin-top:8px;overflow:hidden;}
+  .sbar{height:100%;border-radius:4px;}
+  .slbl{font-size:10.5px;color:var(--mut);margin-top:6px;font-family:var(--mono);}
+  .ctop{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+  .jtitle{font-family:var(--serif);font-size:19.5px;font-weight:600;margin:0;}
+  .age{display:inline-flex;align-items:center;gap:4px;background:#1a1f29;color:#8fb0c4;border:1px solid #283541;padding:2px 8px;border-radius:12px;font-size:10.5px;font-family:var(--mono);}
+  .tag{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:14px;font-size:11px;font-family:var(--mono);}
+  .tag.applied{background:rgba(123,196,127,.12);color:#8fd093;border:1px solid #2f4a31;}
+  .tag.saved{background:rgba(224,179,65,.12);color:var(--gold);border:1px solid #4a3f23;}
+  .meta{display:inline-flex;align-items:center;gap:5px;color:var(--mut);font-size:13px;}
+  .metarow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:9px 0 12px;}
+  .badge{padding:2px 9px;border-radius:6px;font-size:11.5px;font-family:var(--mono);}
+  .b-ats{background:#1d2733;color:#7fb6d6;border:1px solid #2c3a44;}
+  .b-arr{background:#231f2e;color:#b79ad6;border:1px solid #392f47;}
+  .b-lvl{background:#1f2620;color:#9cc79f;border:1px solid #2f3f30;}
+  .b-new{background:rgba(224,179,65,.16);color:var(--gold);border:1px solid #4a3f23;font-weight:600;}
+  .b-cap{background:rgba(79,182,168,.14);color:#7fd6c8;border:1px solid #2f5a54;}
+  .b-spon{background:rgba(123,196,127,.12);color:#8fd093;border:1px solid #2f4a31;}
+  .b-stop{background:rgba(224,179,65,.10);color:#d8b45f;border:1px solid #4a3f23;}
+  .b-none{background:rgba(217,140,95,.10);color:#d98c5f;border:1px solid #4a302a;}
+  .stageSel{background:#1a1f29;color:#8fb0c4;border:1px solid #283541;border-radius:12px;font-size:11px;font-family:var(--mono);padding:2px 6px;}
+  .stageSel.s-Offer{background:rgba(123,196,127,.14);color:#8fd093;border-color:#2f4a31;}
+  .stageSel.s-Rejected{background:rgba(217,140,95,.13);color:#e0a07f;border-color:#4a302a;}
+  .skills{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px;}
+  .sk{padding:3px 9px;border-radius:6px;font-size:11.5px;}
+  .sk.m{background:rgba(123,196,127,.1);color:#8fd093;border:1px solid #2c3f2e;}
+  .sk.x{background:transparent;color:#6b6f78;border:1px solid #2a2e36;text-decoration:line-through;text-decoration-color:#44484f;}
+  .jd{background:var(--ink);border:1px solid var(--line);border-radius:10px;padding:14px;margin-top:12px;font-size:13.5px;line-height:1.6;color:#c8ccd3;white-space:pre-wrap;word-break:break-word;max-height:340px;overflow:auto;}
+  .jdl{font-size:10px;letter-spacing:1.5px;color:var(--teal);font-family:var(--mono);margin-bottom:7px;}
+  .actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px;align-items:center;}
+  .abtn{display:inline-flex;align-items:center;gap:7px;background:transparent;color:var(--text);border:1px solid var(--line);padding:9px 15px;border-radius:9px;font-size:13.5px;font-weight:500;}
+  .abtn.applied{background:rgba(123,196,127,.14);color:#8fd093;border:1px solid #2f4a31;font-weight:600;}
+  .abtn.sm{padding:9px 14px;color:var(--mut);font-size:13px;font-weight:500;}
+  .abtn.saved{background:rgba(224,179,65,.13);color:var(--gold);border:1px solid #4a3f23;font-weight:600;}
+  .apply{display:inline-flex;align-items:center;gap:7px;background:var(--gold);color:#1a1407;border:none;padding:10px 16px;border-radius:9px;font-size:13.5px;font-weight:700;margin-left:auto;}
+  footer{margin-top:30px;padding-top:18px;border-top:1px solid var(--line);color:var(--mut);font-size:12.5px;line-height:1.6;font-family:var(--mono);}
+  .overlay{position:fixed;inset:0;background:rgba(6,7,9,.74);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:20px;z-index:50;}
+  .modal{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:26px;max-width:520px;width:100%;position:relative;box-shadow:0 30px 80px rgba(0,0,0,.5);animation:pop .22s cubic-bezier(.2,.8,.3,1) both;max-height:88vh;overflow:auto;}
+  @keyframes pop{from{opacity:0;transform:scale(.95) translateY(8px);}to{opacity:1;transform:none;}}
+  .mx{position:absolute;top:14px;right:14px;background:transparent;border:none;color:var(--mut);font-size:20px;line-height:1;}
+  .mkick{font-family:var(--mono);font-size:10.5px;letter-spacing:2.5px;color:var(--teal);}
+  .mtitle{font-family:var(--serif);font-size:23px;font-weight:600;margin:8px 0 14px;}
+  .mjob{font-family:var(--serif);font-size:16px;font-weight:600;line-height:1.4;}
+  .mp{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--green);color:#10240f;border:none;padding:12px;border-radius:10px;font-size:14px;font-weight:700;width:100%;}
+  .ms{background:var(--panel);color:var(--text);border:1px solid var(--line);padding:11px;border-radius:10px;font-size:13.5px;font-weight:500;width:100%;}
+  .mg{background:transparent;color:var(--mut);border:none;padding:8px;font-size:13px;width:100%;}
+  .field{margin-top:14px;}
+  .field label{font-size:11px;color:var(--mut);font-family:var(--mono);letter-spacing:.5px;display:block;margin-bottom:6px;}
+  .field input{width:100%;background:var(--ink);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:10px 12px;font-size:13.5px;}
+  .savedcard{background:var(--ink);border:1px solid var(--line);border-radius:12px;padding:15px;}
+  .status{font-family:var(--mono);font-size:12px;margin-top:12px;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--ink);}
+  .status.ok{color:#8fd093;border-color:#2f4a31;}
+  .status.err{color:#e09a7f;border-color:#4a302a;}
+  .spin{display:inline-block;width:13px;height:13px;border:2px solid #3a4150;border-top-color:var(--gold);border-radius:50%;animation:sp .7s linear infinite;vertical-align:-2px;margin-right:6px;}
+  @keyframes sp{to{transform:rotate(360deg);}}
+  svg{stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+  button svg, .apply svg{pointer-events:none;}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+/* ============================ ICONS ============================ */
+const I = {
+  clock:'<svg width="11" height="11" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  check:'<svg width="14" height="14" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>',
+  circle:'<svg width="14" height="14" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></svg>',
+  ext:'<svg width="13" height="13" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>',
+  pin:'<svg width="12" height="12" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>',
+  bld:'<svg width="12" height="12" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4M9 6h.01M15 6h.01M9 10h.01M15 10h.01M9 14h.01M15 14h.01"/></svg>',
+  book:'<svg width="14" height="14" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>',
+};
+const ic = n => I[n] || '';
+
+/* ============================ BUNDLED SNAPSHOT (offline fallback) ============================ */
+const SNAPSHOT_AT = "2026-06-04T20:30:00Z";
+const SNAPSHOT_LABEL = "2026-06-04";
+const BUNDLED = [
+{id:"connectforhealth",title:"Business Intelligence Data & Reporting Analyst",company:"Connect for Health Colorado",ats:"Paylocity",location:"Denver, CO",arr:"Remote OK",salary:"$72,100–$94,760/yr",postedAt:"2026-06-04T20:19:47Z",exp:"2-5",base:90,skills:["Power BI","SQL","Snowflake","DAX","Python","R","AWS","ETL/ELT","Data Modeling","Agile","JIRA","Data Governance"],jd:"Healthcare BI role. Bachelor's + 2-4 yrs SQL (Snowflake), Power BI/DAX, Python or R, ETL/ELT, Agile (JIRA). AWS a plus. Requires Colorado residency.",url:"https://recruiting.paylocity.com/Recruiting/Jobs/Details/4226368"},
+{id:"vaxcare",title:"Data Analyst",company:"VAXCARE",ats:"ADP",location:"Florida",arr:"Remote OK",salary:"Not listed",postedAt:"2026-06-04T15:54:00Z",exp:"2-5",base:88,skills:["SQL","Power BI","Tableau","Python","R","ETL Processes","Data Modeling","Data Warehousing","Salesforce","Statistical Analysis"],jd:"Healthcare BI. 2+ yrs BI, strong SQL + Power BI or Tableau; Python or R, Salesforce preferred; ETL, data modeling, warehousing.",url:"https://workforcenow.adp.com/mascsr/default/mdf/recruitment/recruitment.html?cid=a3fbadf5-9794-475b-bf9b-f9db2dda5ccc&jobId=620704"},
+{id:"kimball",title:"Marketing Data Analyst",company:"Kimball Midwest",ats:"ADP",location:"Prairie Township, OH",arr:"On-site",salary:"Not listed",postedAt:"2026-06-04T18:47:35Z",exp:"2-5",base:87,skills:["SQL","R","Python","Power BI","Tableau","Looker","Predictive Modeling","Machine Learning","Data Visualization","Excel"],jd:"STEM/analytics bachelor's + 2-5 yrs. SQL, Excel, R or Python; Power BI, Tableau, Looker, predictive modeling.",url:"https://myjobs.adp.com/kmwcareers/cx/job-details?reqId=5001203344806"},
+{id:"ampacity",title:"Data Analyst",company:"Ampacity (Quanta Services)",ats:"iCIMS",location:"Sandy Springs, GA",arr:"Hybrid",salary:"$70,000–$80,000/yr",postedAt:"2026-06-04T00:00:00Z",exp:"2-5",base:86,skills:["SQL","Python","R","Excel","Power BI","DAX","Power Query","ETL/ELT","API Integration","Azure Data Factory"],jd:"2+ yrs Power BI, DAX, SQL + Python/R, advanced Excel. Build ETL/ELT pipelines, API integration; Azure.",url:"https://careers-quanta.icims.com/jobs/16063/data-analyst/job"},
+{id:"betmgm",title:"Product Data Analyst",company:"BetMGM",ats:"Workday",location:"New Jersey",arr:"Hybrid",salary:"$72,320–$94,920/yr",postedAt:"2026-06-04T00:00:00Z",exp:"0-2",base:85,skills:["SQL","Python","Pandas","NumPy","A/B Testing","Hypothesis Testing","Regression Analysis","Power BI","Exploratory Data Analysis","Product Analytics"],jd:"Quant bachelor's + 1+ yr. SQL & Python; A/B testing, hypothesis testing, regression, EDA, Power BI.",url:"https://betmgminc.wd5.myworkdayjobs.com/BetMGM/job/Hybrid-New-Jersey/Product-Data-Analyst_JR100718"},
+{id:"davidsbridal",title:"Data Analyst — AI-Driven Insights",company:"David's Bridal",ats:"Dayforce",location:"United States",arr:"Hybrid",salary:"Not listed",postedAt:"2026-06-04T05:00:00Z",exp:"2-5",base:85,skills:["SQL","Python","Statistical Analysis","Pandas","NumPy","dbt","Airflow","Tableau","BigQuery","Snowflake","Looker","Git"],jd:"3-6 yrs, advanced SQL & Python, statistics, AI/LLM tooling. Snowflake, dbt, Tableau, Looker.",url:"https://jobs.dayforcehcm.com/en-US/dbi/CorporateJobs/jobs/153890"},
+{id:"yum",title:"Digital Data Analyst",company:"Yum! Brands",ats:"Oracle Cloud",location:"Plano, TX",arr:"Hybrid",salary:"$99,400–$115,800/yr",postedAt:"2026-06-04T19:32:33Z",exp:"2-5",base:84,skills:["Statistical Analysis","SQL","Python","R","Tableau","Power BI","A/B Testing","Data Visualization","Google Analytics","Adobe Analytics"],jd:"4+ yrs analytics. SQL, Python/R, BI/web analytics; A/B testing; e-commerce desired.",url:"https://eczd.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/4927"},
+{id:"marshall",title:"MHN Data Analyst",company:"Marshall Health Network",ats:"ADP",location:"Cabell County, WV",arr:"On-site",salary:"Not listed",postedAt:"2026-06-04T18:27:00Z",exp:"5-10",base:84,skills:["SQL","Tableau","Power BI","Python","R","ETL","Data Modeling","Snowflake","MS SQL Server","SSIS"],jd:"5+ yrs data analysis/DB reporting. SQL, Tableau/Power BI, Python/R; ETL, Snowflake, MS SQL Server, healthcare.",url:"https://myjobs.adp.com/mhnetwork/cx/job-details?reqId=5001203663900"},
+{id:"tapcheck",title:"Data Analyst",company:"Tapcheck",ats:"Ashby",location:"Plano, TX",arr:"Hybrid / Remote",salary:"Not listed",postedAt:"2026-06-04T00:00:00Z",exp:"2-5",base:83,skills:["SQL","CTEs","Window Functions","Business Intelligence","Data Visualization","Snowflake","KPI Management","Query Optimization"],jd:"2-4 yrs data/BI. SQL incl. CTEs & window functions; modern BI dashboards; communicate to non-technical audiences.",url:"https://jobs.ashbyhq.com/tapcheck/fcaa9d72-f379-44ca-964a-86616be61b03"},
+{id:"dataeconomy",title:"Data Analyst",company:"DATAECONOMY",ats:"Zoho Recruit",location:"Charlotte, NC",arr:"On-site",salary:"Not listed",postedAt:"2026-06-04T00:00:00Z",exp:"5-10",base:82,skills:["SQL","Power BI","Tableau","Data Modeling","Python","Query Tuning","Dimensional Modeling","Star Schema","Business Intelligence","Exploratory Analysis"],jd:"4-7+ yrs data/BI. Strong SQL + Power BI/Tableau; data modeling, query tuning, star schema; insurance a plus.",url:"https://dataeconomy.zohorecruit.in/jobs/Careers/208426000025273897/Data-Analyst"},
+{id:"nbcu_ae",title:"Sr. Analytics Engineer, Business Intelligence",company:"NBCUniversal",ats:"SmartRecruiters",location:"New York, NY",arr:"Hybrid",salary:"$115,000–$145,000/yr",postedAt:"2026-06-04T17:34:07Z",exp:"2-5",base:82,skills:["SQL","Python","Snowflake","Data Modeling","ETL","Tableau","Looker","dbt","Data Warehousing","Business Intelligence"],jd:"Bachelor's+4 yrs (or Master's+2). SQL, BI tools, data integration; Snowflake, ETL, Tableau/Looker, dbt.",url:"https://jobs.smartrecruiters.com/NBCUniversal3/744000130268593-sr-analytics-engineer-business-intelligence"},
+{id:"lifeshare",title:"Data Analyst",company:"LifeShare Network",ats:"Paycom",location:"Oklahoma City, OK",arr:"On-site",salary:"Not listed",postedAt:"2026-06-04T00:00:00Z",exp:"2-5",base:81,skills:["SQL","Power BI","Advanced Excel","Data Modeling","Data Visualization","ELT Tools","Data Warehousing","Statistical Analysis","Predictive Modeling"],jd:"2+ yrs. SQL, Power BI, advanced Excel; data modeling, ELT, statistical/predictive modeling; healthcare/EMR.",url:"https://www.paycomonline.net/v4/ats/web.php/portal/99AFC71A2A51FC72030F3E666D773773/jobs/294753"},
+{id:"chenmed",title:"Business Intelligence Analyst, Analytics",company:"ChenMed",ats:"Workday",location:"United States",arr:"Hybrid",salary:"$70,396–$100,565/yr",postedAt:"2026-06-04T00:00:00Z",exp:"2-5",base:80,skills:["SQL","Power BI","Excel","DAX","Data Visualization","KPI Design","Trend Analysis","Healthcare Analytics"],jd:"2+ yrs analytics. SQL, Power BI, advanced Excel; value-based care / Medicare Advantage preferred.",url:"https://chenmed.wd1.myworkdayjobs.com/ChenMed/job/Corporate-Office/Business-Intelligence-Analyst--Analytics_R0047513-1"},
+{id:"jobgether_cap",title:"Capital Markets Data Analyst",company:"Jobgether",ats:"Lever",location:"United States",arr:"Remote Solely",salary:"$95,000–$135,000/yr",postedAt:"2026-06-04T00:00:00Z",exp:"5-10",base:80,skills:["SQL","Power BI","ETL Pipelines","Microsoft Fabric","Azure Data Factory","Data Modeling","Financial Reporting","Business Intelligence"],jd:"5+ yrs. Advanced SQL + Power BI; Microsoft Fabric, Azure Data Factory; capital-markets exposure.",url:"https://jobs.lever.co/jobgether/1c7d3902-563f-4a0d-91f3-3708ccfee860"},
+{id:"central",title:"Data Analytics Specialist",company:"Central Research",ats:"ADP",location:"Lowell, AR",arr:"On-site",salary:"Not listed",postedAt:"2026-06-04T18:26:00Z",exp:"2-5",base:80,skills:["Power BI","Tableau","Advanced Excel","SQL","Python","R","Forecasting","Business Intelligence","Data Visualization","KPI Monitoring"],jd:"1-5 yrs analytics. Advanced Excel, Power BI/Tableau; SQL, Python, R, forecasting.",url:"https://workforcenow.adp.com/mascsr/default/mdf/recruitment/recruitment.html?cid=7da32ab1-f475-4fc8-b371-72747388ee3b&jobId=939828"},
+{id:"borgwarner",title:"Business Analyst (Data / BI)",company:"BorgWarner",ats:"Workday",location:"Auburn Hills, MI",arr:"Hybrid",salary:"Not listed",postedAt:"2026-06-04T00:00:00Z",exp:"5-10",base:78,skills:["SQL","Python","Java","Power BI","Qlik Sense","Snowflake","Azure Data Factory","ETL","Agile","Data Modeling"],jd:"Technical bachelor's + 5 yrs DE/BI/PM. SQL, Python/Java; Power BI, Snowflake, Azure, ETL.",url:"https://borgwarner.wd5.myworkdayjobs.com/BorgWarner_Careers/job/Auburn-Hills---Michigan---USA/Business-Analyst_R2026-2231"},
+{id:"freddiemac",title:"Data Analytics Professional",company:"Freddie Mac",ats:"Workday",location:"McLean, VA",arr:"On-site",salary:"$85,000–$127,000/yr",postedAt:"2026-06-04T00:00:00Z",exp:"2-5",base:78,skills:["Data Analytics","Tableau","Snowflake","SAS","Python","SQL","Excel","VBA"],jd:"2-4 yrs. Tableau, Snowflake, Python, SQL; finance context.",url:"https://freddiemac.wd5.myworkdayjobs.com/External/job/McLean-VA/Data-Analytics-Professional_JR17271"},
+{id:"sentara",title:"Senior Healthcare Data Analyst",company:"Sentara Health",ats:"Workday",location:"Virginia Beach, VA",arr:"Remote OK",salary:"$80,205–$133,682/yr",postedAt:"2026-06-04T00:00:00Z",exp:"5-10",base:78,skills:["SQL","Power BI","Databricks","Healthcare Analytics","Data Visualization","Regulatory Reporting","Data Stewardship"],jd:"Strong SQL + Power BI, healthcare regulatory/clinical reporting; Databricks.",url:"https://sentara.wd1.myworkdayjobs.com/SCS/job/Virginia-Beach-VA/Senior-Healthcare-Data-Analyst_JR-97210-1"},
+{id:"apple_aidp",title:"Data & Analytics Engineer, AiDP",company:"Apple",ats:"Company site",location:"Austin, TX",arr:"On-site",salary:"Not listed",postedAt:"2026-06-04T17:25:11Z",exp:"2-5",base:78,skills:["Python","SQL","Cloud Data Warehousing","Data Modeling","dbt","AWS","S3","Glue","Tableau","Looker","ELT Pipelines"],jd:"3+ yrs DE. Python, SQL, cloud DW; dbt, AWS (S3/Glue), Tableau/Looker.",url:"https://jobs.apple.com/en-us/details/200660032"},
+{id:"cboe_quant",title:"Senior Quantitative Data Analyst",company:"Cboe Global Markets",ats:"Workday",location:"Chicago, IL",arr:"Hybrid",salary:"$116,875–$151,250/yr",postedAt:"2026-06-04T00:00:00Z",exp:"5-10",base:78,skills:["Python","SQL","Statistical Modeling","Machine Learning","Data Visualization","Snowflake","AWS","Regression Analysis","Clustering"],jd:"5-8+ yrs. Python, SQL, ML; Snowflake, AWS/GCP, regression, clustering.",url:"https://cboe.wd1.myworkdayjobs.com/External_Career_CBOE/job/Chicago-IL/Senior-Quantitative-Data-Analyst_R-4464"},
+{id:"linkedin_ae",title:"Analytics Engineer, People Data",company:"LinkedIn",ats:"SmartRecruiters",location:"Mountain View, CA",arr:"Hybrid",salary:"$116,000–$193,000/yr",postedAt:"2026-06-04T14:43:14Z",exp:"5-10",base:77,skills:["SQL","Python","Power BI","Tableau","ETL/ELT","Data Modeling","AWS","Azure","Databricks","Data Governance"],jd:"5+ yrs analytics engineering, SQL, data viz. Python; cloud DW; AWS/Azure/Databricks.",url:"https://jobs.smartrecruiters.com/LinkedIn3/744000130238820-analytics-engineer-people-data"},
+{id:"mlgcapital",title:"Analytics Engineer",company:"MLG Capital",ats:"Paylocity",location:"Goerke's Corners, WI",arr:"Hybrid",salary:"Not listed",postedAt:"2026-06-04T18:18:18Z",exp:"2-5",base:77,skills:["SQL","Power BI","Azure Data Factory","ETL/ELT","Data Modeling","Python","Cloud Data Platforms","Data Governance","Data Pipelines"],jd:"3-6 yrs. Strong SQL + Power BI; Azure ecosystem, ETL/ELT; finance.",url:"https://recruiting.paylocity.com/Recruiting/Jobs/Details/4225614"},
+{id:"ssc",title:"Enterprise Marketing Data Analyst",company:"SS&C Technologies",ats:"Workday",location:"Boston, MA / New York, NY",arr:"Hybrid",salary:"$110,000–$120,000/yr",postedAt:"2026-06-04T00:00:00Z",exp:"5-10",base:76,skills:["Data Visualization","SQL","Tableau","Power BI","Looker","Salesforce","GA4","Data Governance","Business Intelligence"],jd:"3-7+ yrs marketing analytics/BI. SQL + BI tools; CRM, marketing automation, digital analytics.",url:"https://ssctech.wd1.myworkdayjobs.com/SSCTechnologies/job/Boston-MA---One-Post-Office-Square/Enterprise-Marketing-Data-Analyst---Cross-Functional-Insights---Visualization_R42875"},
+{id:"servicelink",title:"Business Intelligence Analyst, IT",company:"ServiceLink",ats:"iCIMS",location:"Plano, TX",arr:"Hybrid",salary:"$80,000–$85,000/yr",postedAt:"2026-06-04T16:36:40Z",exp:"5-10",base:75,skills:["Power BI","SSRS","SQL","DAX","Data Modeling","Statistical Process Control","Regression Analysis","Performance Tuning"],jd:"5+ yrs Power BI/SSRS + advanced SQL. Strong statistics; data modeling, performance tuning.",url:"https://careers-svclnk.icims.com/jobs/3510/business-intelligence-analyst%2c-information-technology/job"},
+{id:"neuberger",title:"Technical Business Analyst, Enterprise Data Mgmt",company:"Neuberger Berman",ats:"Workable",location:"New York, NY",arr:"On-site",salary:"$95,000–$105,000/yr",postedAt:"2026-06-04T08:21:41Z",exp:"2-5",base:75,skills:["SQL","Snowflake","Azure Synapse","Oracle","Jira","Azure DevOps","Confluence","Agile","Data Governance","Data Analysis"],jd:"3+ yrs BA / data platform mgmt; strong SQL; financial services. Snowflake, Jira/Confluence, Agile.",url:"https://jobs.workable.com/view/qzf84suRjNccb9UEiWECQw/technical-business-analyst---user-success-%26amp%3B-enablement-%7C-enterprise-data-management-in-new-york-at-neuberger-berman"},
+{id:"mapfre",title:"Business Intelligence Analyst II",company:"MAPFRE",ats:"SAP SuccessFactors",location:"Webster, MA",arr:"On-site",salary:"$115,000–$140,000/yr",postedAt:"2026-06-04T00:00:00Z",exp:"5-10",base:75,skills:["SQL","Python","Data Modeling","Data Analysis","Business Intelligence","Data Visualization","Exploratory Analysis","Financial Analysis"],jd:"4-6 yrs. SQL, Python, data modeling, BI/viz; insurance/financial analysis.",url:"https://jobs.mapfre.com/job/Webster-Business-Intelligence-Analyst-II-MA-01570/1400950233/"},
+{id:"shurtape",title:"Sr Business Analyst, eCommerce",company:"Shurtape Technologies",ats:"Paycom",location:"Hickory, NC",arr:"Hybrid",salary:"Not listed",postedAt:"2026-06-04T00:00:00Z",exp:"5-10",base:75,skills:["SQL","Python","R","Tableau","Microsoft Fabric","Data Visualization","Business Intelligence","Predictive Analytics"],jd:"5+ yrs eCommerce analytics. SQL, Python, R; Microsoft Fabric, Tableau, predictive analytics.",url:"https://www.paycomonline.net/v4/ats/web.php/portal/A95A84508C22C12F57A02F64DA031494/jobs/46990"},
+{id:"villagecare",title:"Senior Actuarial Data Analyst (Healthcare)",company:"Village Care",ats:"ApplicantPro",location:"New York, NY",arr:"Remote OK",salary:"$87,647–$98,603/yr",postedAt:"2026-06-04T00:00:00Z",exp:"5-10",base:73,skills:["SQL","Tableau","RedShift","Python","Excel","Data Analysis","Financial Reporting","Dashboard Development"],jd:"5+ yrs actuarial (claims reserves/IBNR), healthcare. Python, SQL, Tableau; AWS Redshift.",url:"https://villagecare.applicantpro.com/jobs/4108340"},
+{id:"sharp_audit",title:"Sr. Data Analytics Specialist, Audit & Compliance",company:"Sharp HealthCare",ats:"Workday",location:"United States",arr:"Remote OK",salary:"$57.74–$83.44/hr",postedAt:"2026-06-04T00:00:00Z",exp:"2-5",base:72,skills:["Data Analytics","SQL","Alteryx","Tableau","Google Looker","SSRS","SSIS","Data Mining","Healthcare Operations"],jd:"3+ yrs SQL + analytics tools. Alteryx, Tableau, Looker, SSRS/SSIS; healthcare auditing.",url:"https://sharp.wd1.myworkdayjobs.com/External/job/System-Services-Telecommuter/Sr-Data-Analytics-Specialist---Audit-and-Compliance_JR204577"},
+{id:"uniti",title:"Data Analyst (Sourcing)",company:"Uniti",ats:"Dayforce",location:"United States",arr:"Remote OK",salary:"Not listed",postedAt:"2026-06-04T05:00:00Z",exp:"2-5",base:72,skills:["SQL","Tableau","Data Analytics","Cohort Analysis","Funnel Analysis","Customer Segmentation","Forecasting","Dashboard Development"],jd:"4+ yrs. Advanced SQL & Tableau; cohort/funnel analysis, segmentation, forecasting.",url:"https://jobs.dayforcehcm.com/en-US/windstream/CANDIDATEPORTAL/jobs/30595"},
+{id:"acv",title:"Analytics Engineer IV, ACV Capital",company:"ACV",ats:"Dayforce",location:"Buffalo, NY",arr:"Remote OK",salary:"$140,000–$170,000/yr",postedAt:"2026-06-04T04:00:00Z",exp:"5-10",base:72,skills:["dbt","SQL","BigQuery","Looker","Data Modeling","Git","Google Cloud Platform","Financial Analytics"],jd:"5+ yrs, expert SQL + production dbt. BigQuery, Looker, data modeling; fintech.",url:"https://jobs.dayforcehcm.com/en-US/acv/CANDIDATEPORTAL/jobs/35660"},
+{id:"cardinal",title:"Data Analyst, Data Analytics",company:"Cardinal Health",ats:"Workday",location:"Ohio",arr:"Remote OK",salary:"$80,900–$115,500/yr",postedAt:"2026-06-04T00:00:00Z",exp:"5-10",base:72,skills:["Tableau","Alteryx","SQL","Data Visualization","Dashboard Development","Quantitative Modeling","Business Intelligence","Process Automation"],jd:"4-8 yrs. Tableau, Alteryx, SQL; dashboards, quantitative modeling, BI.",url:"https://cardinalhealth.wd1.myworkdayjobs.com/EXT/job/OH-Ohio-Work-from-Home/Data-Analyst--Data-Analytics_20181517"},
+{id:"pnc",title:"Data Analyst Senior",company:"PNC",ats:"Workday",location:"Birmingham, AL",arr:"On-site",salary:"Not listed",postedAt:"2026-06-04T00:00:00Z",exp:"2-5",base:72,skills:["Data Analytics","Data Mining","Machine Learning","Business Intelligence","Data Architecture","Data Modeling","Statistical Analysis","Requirements Analysis"],jd:"3+ yrs. Data mining, ML, data architecture; BI, modeling, statistics; banking.",url:"https://pnc.wd5.myworkdayjobs.com/External/job/AL---Birmingham-35233/Data-Analyst-Senior_R224656-1"},
+{id:"perfectvision",title:"Business Intelligence Analyst",company:"PerfectVision",ats:"ADP",location:"Little Rock, AR",arr:"On-site",salary:"Not listed",postedAt:"2026-06-04T14:15:00Z",exp:"2-5",base:72,skills:["MS SQL","Power BI","SSRS","Tableau CRM","Microsoft Excel","Data Analysis","Stored Procedures","Dashboard Development"],jd:"4+ yrs analytical role. Expert Excel + MS SQL, Power BI/Tableau, Salesforce reporting.",url:"https://workforcenow.adp.com/mascsr/default/mdf/recruitment/recruitment.html?cid=91ca03c8-b2f6-46ff-8672-c883be975008&jobId=565232"},
+{id:"fedex",title:"Data Analyst Advisor",company:"FedEx",ats:"Paradox",location:"Memphis, TN",arr:"Hybrid",salary:"$7,094–$15,607/mo (as listed)",postedAt:"2026-06-04T00:00:00Z",exp:"5-10",base:71,skills:["Data Mining","Predictive Analytics","Statistical Analysis","Quantitative Analysis","Power BI","Alteryx","Data Modeling"],jd:"7+ yrs measurement/analytics. Predictive analytics, statistics; Power BI, Alteryx, data modeling.",url:"https://fedex.paradox.ai/co/FederalExpressCorporation41/Job?job_id=P25-342675-1"},
+{id:"bms",title:"Senior Specialist, Business Analyst, GDO",company:"Bristol Myers Squibb",ats:"Workday",location:"Princeton, NJ",arr:"Hybrid",salary:"$76,080–$92,185/yr",postedAt:"2026-06-04T00:00:00Z",exp:"2-5",base:70,skills:["Business Analysis","Python","SQL","Figma","JIRA","Data Visualization","Agile","User Acceptance Testing","Process Mapping"],jd:"2+ yrs technical BA. Python, SQL; Figma, JIRA; data viz, Agile, UAT; pharma.",url:"https://bristolmyerssquibb.wd5.myworkdayjobs.com/BMS/job/Princeton---NJ---US/Senior-Specialist--Business-Analyst--GDO---Patient---Site-Engagement_R1603163"},
+{id:"thermo_sc",title:"Supply Chain Data Analyst",company:"Thermo Fisher Scientific",ats:"Workday",location:"Detroit, MI / Grand Island, NY / Morrisville, NC",arr:"Hybrid",salary:"$76,000–$90,000/yr",postedAt:"2026-06-04T00:00:00Z",exp:"2-5",base:70,skills:["SQL","Power BI","Excel","Data Analysis","MRP/ERP Tools","Root Cause Analysis","Lean Six Sigma","Demand Planning"],jd:"3+ yrs SQL, Power BI, Excel. ERP/MRP, root-cause analysis, manufacturing.",url:"https://thermofisher.wd5.myworkdayjobs.com/ThermoFisherCareers/job/Grand-Island-New-York-USA/Supply-Chain-Data-Analyst_R-01354240"},
+{id:"thermo_it",title:"Sr IT Business Analyst",company:"Thermo Fisher Scientific",ats:"Workday",location:"Remote (NY)",arr:"Remote OK",salary:"$93,800–$125,000/yr",postedAt:"2026-06-04T00:00:00Z",exp:"5-10",base:70,skills:["Business Analysis","SQL","Power BI","Data Warehousing","ETL Processes","Agile","Business Process Modeling","Requirement Documentation"],jd:"8 yrs (or adv+6) BA. SQL, Agile; Power BI, data warehousing, ETL.",url:"https://thermofisher.wd5.myworkdayjobs.com/ThermoFisherCareers/job/Remote-New-York-USA/Sr-IT-Business-Analyst_R-01355060"},
+{id:"gfl",title:"National Accounts Data and Reporting Analyst",company:"GFL Environmental",ats:"Workday",location:"Raleigh, NC",arr:"On-site",salary:"Not listed",postedAt:"2026-06-04T00:00:00Z",exp:"2-5",base:70,skills:["Data Engineering","BI Analysis","Query Languages","Microsoft Excel","Data Modeling","Data Transformation","KPI Monitoring","Cognos","Power BI"],jd:"2-4 yrs DE/BI. Query languages, reporting tools; data modeling, KPI, Power BI/Cognos.",url:"https://gflenv.wd3.myworkdayjobs.com/careers/job/1000-Social-StreetRaleighNC/National-Accounts-Data-and-Reporting-Analyst_R36294"},
+{id:"grouppmx",title:"Data Analyst (Economic / Transportation)",company:"Group PMX",ats:"Greenhouse",location:"New York, NY",arr:"Hybrid",salary:"$95,000–$115,000/yr",postedAt:"2026-06-04T15:31:06Z",exp:"2-5",base:70,skills:["Quantitative Analysis","Statistical Analysis","Microsoft Excel","Power BI","Python","R","Stata","Data Interpretation"],jd:"1-3 yrs. Excel, Power BI, Python/R/Stata; benefit-cost & econometric modeling.",url:"https://job-boards.greenhouse.io/grouppmx/jobs/4273575009"}
+];
+
+const DEFAULT_RESUME = `Siddhidhatri Rohith Reddy Jaggari — Data Analyst. Master of Professional Studies in Data Science (UMBC).
+Skills: Exploratory Data Analysis EDA, Predictive Modeling, Statistical Analysis, A/B Testing.
+SQL advanced CTEs Window Functions Query Tuning, Python Pandas NumPy Scikit-Learn PySpark, R, PostgreSQL, Snowflake, MS SQL Server.
+AWS S3 Redshift Glue Athena Lambda DataBrew, ETL ELT Pipeline Architecture.
+Power BI DAX, Tableau LOD Parameter Actions, Looker, Advanced Excel.
+JIRA Confluence Git GitHub Agile Scrum SDLC. Healthcare and financial datasets, data governance, data integrity, executive BI reporting.`;
+
+const DEFAULT_SEARCH = {
+  source: "feed",
+  titles: "Data Analyst, Data Analytics, Business Intelligence Analyst, BI Analyst, Analytics Engineer, Business Analyst, Reporting Analyst",
+  locations: "United States",
+  timeRange: "24h",
+  limit: 200,
+  skipClearance: true
+};
+
+// Available Apify job sources. "feed" is ~5x cheaper per job than "api".
+const ACTORS = {
+  feed: { slug: "fantastic-jobs~career-site-job-listing-feed", perJob: 0.0025, start: 0.10, minLimit: 200, hasTimeRange: false, label: "Career Site Feed — cheapest (newest jobs, min 200)" },
+  api:  { slug: "fantastic-jobs~career-site-job-listing-api",  perJob: 0.012,  start: 0.01, minLimit: 10,  hasTimeRange: true,  label: "Career Site API — precise time range (pricier)" }
+};
+/* Ready-made searches. Cap-exempt titles matter because universities/hospitals name roles
+   differently ("Institutional Research Analyst") and are missed by generic Data Analyst queries. */
+const PRESETS={
+  "Data / BI (broad)":{titles:"Data Analyst, Data Analytics, Business Intelligence Analyst, BI Analyst, Analytics Engineer, Business Analyst, Reporting Analyst",locations:"United States"},
+  "Cap-exempt (uni / hospital)":{titles:"Research Data Analyst, Institutional Research Analyst, Clinical Data Analyst, Healthcare Data Analyst, Biostatistician, Research Analyst, Data Analyst, Business Intelligence Analyst, Health Informatics Analyst, Decision Support Analyst",locations:"Maryland, Washington DC, Virginia, Pennsylvania, United States"},
+  "Payments / fraud":{titles:"Fraud Analyst, Risk Analyst, Payments Analyst, Fraud Data Analyst, Transaction Monitoring Analyst, AML Analyst, Financial Crimes Analyst, Data Analyst",locations:"United States"},
+  "Maryland / DMV":{titles:"Data Analyst, Business Intelligence Analyst, Reporting Analyst, Healthcare Data Analyst, Research Data Analyst",locations:"Maryland, Washington DC, Virginia"},
+  "Remote only":{titles:"Data Analyst, Business Intelligence Analyst, Analytics Engineer, Reporting Analyst",locations:"United States"}
+};
+function currentActor(){ return ACTORS[st.search.source] || ACTORS.feed; }
+function estCost(source, limit){
+  const a = ACTORS[source] || ACTORS.feed;
+  const n = Math.max(a.minLimit, parseInt(limit) || a.minLimit);
+  return { n, usd: (n * a.perJob + a.start) };
+}
+
+/* ============================ HELPERS ============================ */
+const ATS_NAMES={paylocity:'Paylocity',oraclecloud:'Oracle Cloud',adp:'ADP',smartrecruiters:'SmartRecruiters',icims:'iCIMS',ultipro:'UKG/UltiPro',greenhouse:'Greenhouse',dayforce:'Dayforce',ashby:'Ashby',paycom:'Paycom',paycor:'Paycor',workday:'Workday',successfactors:'SAP SuccessFactors',workable:'Workable','lever.co':'Lever',rippling:'Rippling',teamtailor:'Teamtailor',zoho:'Zoho Recruit',jazzhr:'JazzHR',paradox:'Paradox',bamboohr:'BambooHR',applicantpro:'ApplicantPro','in-house':'Company site'};
+const atsName=s=>ATS_NAMES[s]||(s?s.charAt(0).toUpperCase()+s.slice(1):'Career site');
+const EXP_LABEL={"0-2":"0–2 yrs","2-5":"2–5 yrs","5-10":"5–10 yrs","10+":"10+ yrs"};
+const LEVEL_ORDER=["Intern","Entry","Mid","Senior","Manager","Director+"];
+const POSTED_OPTS=[{l:"1h",h:1},{l:"3h",h:3},{l:"6h",h:6},{l:"12h",h:12},{l:"24h",h:24},{l:"48h",h:48},{l:"7d",h:168}];
+const ARR_LIST=["On-site","Hybrid","Remote OK","Remote Solely","Hybrid / Remote"];
+const STAGES=["Applied","Phone screen","Onsite","Offer","Rejected"];
+const STATE_NAMES={alabama:"AL",alaska:"AK",arizona:"AZ",arkansas:"AR",california:"CA",colorado:"CO",connecticut:"CT",delaware:"DE",florida:"FL",georgia:"GA",hawaii:"HI",idaho:"ID",illinois:"IL",indiana:"IN",iowa:"IA",kansas:"KS",kentucky:"KY",louisiana:"LA",maine:"ME",maryland:"MD",massachusetts:"MA",michigan:"MI",minnesota:"MN",mississippi:"MS",missouri:"MO",montana:"MT",nebraska:"NE",nevada:"NV","new hampshire":"NH","new jersey":"NJ","new mexico":"NM","new york":"NY","north carolina":"NC","north dakota":"ND",ohio:"OH",oklahoma:"OK",oregon:"OR",pennsylvania:"PA","rhode island":"RI","south carolina":"SC","south dakota":"SD",tennessee:"TN",texas:"TX",utah:"UT",vermont:"VT",virginia:"VA",washington:"WA","west virginia":"WV",wisconsin:"WI",wyoming:"WY"};
+
+function levelOf(title,exp){const t=(title||"").toLowerCase();
+  if(/intern/.test(t))return"Intern";
+  if(/director|head of|vice president|\bvp\b|principal|architect/.test(t))return"Director+";
+  if(/manager/.test(t))return"Manager";
+  if(/senior|sr\.?|\blead\b|\biii\b|\biv\b/.test(t))return"Senior";
+  if(/\bii\b/.test(t))return"Mid";
+  if(exp==="0-2")return"Entry"; if(exp==="5-10"||exp==="10+")return"Senior"; return"Mid";}
+function placeTags(loc){const tags=new Set();(loc||"").split("/").forEach(seg=>{const s=seg.trim();
+  if(/^united states$/i.test(s)){tags.add("Nationwide (US)");return;}
+  if(/remote/i.test(s))tags.add("Remote");
+  const p=s.match(/\(([A-Z]{2})\)/);if(p){tags.add(p[1]);return;}
+  const ab=s.match(/,\s*([A-Z]{2})\b/);if(ab){tags.add(ab[1]);return;}
+  const c=s.toLowerCase().replace(/remote/g,"").trim();if(STATE_NAMES[c])tags.add(STATE_NAMES[c]);});
+  return[...tags];}
+const STOP=new Set(["and","or","the","of","with","for","a","an","to","in","on","tools","data","analysis"]);
+function matchSkills(resume,skills){const r=(resume||"").toLowerCase();
+  if(!r.trim())return{matched:[],missing:skills.slice(),score:0};
+  const matched=[],missing=[];
+  for(const s of skills){const sl=s.toLowerCase();let hit=r.includes(sl);
+    if(!hit){const w=sl.split(/[^a-z0-9+]+/).filter(x=>x.length>2&&!STOP.has(x));
+      if(w.length)hit=w.filter(x=>r.includes(x)).length/w.length>=0.5;}
+    (hit?matched:missing).push(s);}
+  return{matched,missing,score:skills.length?Math.round(matched.length/skills.length*100):0};}
+function ageHours(p,anchor){return(new Date(anchor)-new Date(p))/3.6e6;}
+function fmtAge(h){if(h<0)return"just now";if(h<1)return"<1h ago";if(h<24)return Math.round(h)+"h ago";return Math.round(h/24)+"d ago";}
+function scoreColor(s){return s>=80?"#7bc47f":s>=65?"#e0b341":"#d98c5f";}
+const esc=s=>(s==null?"":String(s)).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ============================ STATE / STORAGE ============================ */
+const LS={token:"adesk.token",resume:"adesk.resume",apps:"adesk.apps",jobs:"adesk.jobs",anchor:"adesk.anchor",search:"adesk.search",fetched:"adesk.fetched",
+  seen:"adesk.seen",dismissed:"adesk.dismissed",blocklist:"adesk.blocklist",profiles:"adesk.profiles",spend:"adesk.spend",everify:"adesk.everify",me:"adesk.me",autofetch:"adesk.autofetch"};
+function lget(k,def){try{const v=localStorage.getItem(k);return v==null?def:JSON.parse(v);}catch(e){return def;}}
+function lset(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+
+// Disk auto-save (only active when running behind server.js). Falls back to localStorage everywhere.
+let diskMode=false, diskTimer=null, lastDiskState="ok";
+let appsQuery="", appsStage="all", appsExpanded={}, appsDetail={};
+async function pushDisk(){
+  if(!diskMode)return;
+  clearTimeout(diskTimer);
+  diskTimer=setTimeout(async()=>{
+    try{
+      const r=await fetch("/api/db",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
+        apps:st.apps,resume:st.resume,search:st.search,token:st.token,
+        seen:st.seen,dismissed:st.dismissed,blocklist:st.blocklist,profiles:st.profiles,
+        spend:st.spend,everify:st.everify,me:st.me,autofetch:st.autofetch,
+        savedAt:new Date().toISOString()})});
+      lastDiskState=r.ok?"ok":"err";
+    }catch(e){lastDiskState="err";}
+    updateDiskBadge();
+  },250);
+}
+function saveApps(){lset(LS.apps,st.apps);pushDisk();}
+function saveAll(){lset(LS.apps,st.apps);lset(LS.resume,st.resume);lset(LS.search,st.search);lset(LS.token,st.token);pushDisk();}
+function updateDiskBadge(){const el=document.getElementById("diskBadge");if(!el)return;
+  el.textContent=diskMode?(lastDiskState==="ok"?"● Auto-saving to disk":"● Disk save failed"):"● Browser storage";
+  el.style.color=diskMode?(lastDiskState==="ok"?"#8fd093":"#e09a7f"):"#9a9ea7";}
+
+const st={
+  token: lget(LS.token,""),
+  resume: lget(LS.resume,DEFAULT_RESUME),
+  apps: lget(LS.apps,{}),
+  jobs: lget(LS.jobs,BUNDLED),
+  anchor: lget(LS.anchor,SNAPSHOT_AT),
+  fetched: lget(LS.fetched,null),
+  search: Object.assign({},DEFAULT_SEARCH,lget(LS.search,{})),
+  seen: lget(LS.seen,{}),            // jobId -> ISO date first seen (drives the NEW badge)
+  dismissed: lget(LS.dismissed,{}),  // jobId -> true (hidden forever)
+  blocklist: lget(LS.blocklist,[]),  // lowercase company names to hide
+  profiles: lget(LS.profiles,{}),    // saved search presets
+  spend: lget(LS.spend,{}),          // "YYYY-MM" -> usd spent on fetches
+  everify: lget(LS.everify,{}),      // lowercase company -> true/false (manually verified)
+  me: lget(LS.me,{}),                // personal profile for apply-prep
+  autofetch: lget(LS.autofetch,false),
+  f:{q:"",minMatch:0,arr:[],ats:"",loc:"",level:[],exp:[],posted:0,salaryOnly:false,status:"all",sort:"match",
+     newOnly:false,capOnly:false,sponsor:"any"},
+  expanded:{},
+  loading:false
+};
+
+/* ============================ CAP-EXEMPT (curated, not official) ============================ */
+/* USCIS publishes no official cap-exempt list — it is a legal determination based on employer
+   type (higher-ed, affiliated nonprofits, nonprofit/government research). This is a curated
+   list + keyword heuristic. Treat as a strong hint, always verify with the employer. */
+const CAP_EXEMPT_NAMES=[
+  // Maryland / DMV first — most relevant to this user
+  "johns hopkins","jhu","johns hopkins university","johns hopkins medicine","johns hopkins health system",
+  "applied physics laboratory","kennedy krieger","university of maryland","umbc","umb",
+  "university of maryland medical system","ummc","medstar","medstar health","luminis health",
+  "baltimore city public schools","anne arundel county public schools","montgomery county public schools",
+  "howard county public school","frederick county public schools","sheppard pratt","mercy medical center",
+  "greater baltimore medical center","gbmc","lifebridge health","adventist healthcare","holy cross health",
+  "george washington university","georgetown university","howard university","american university",
+  "george mason university","virginia tech","university of virginia","inova","children's national",
+  // National universities
+  "massachusetts institute of technology","stanford university","harvard","yale university","princeton university",
+  "columbia university","cornell university","new york university","university of pennsylvania","duke university",
+  "emory university","vanderbilt university","northwestern university","university of chicago",
+  "california institute of technology","university of california","university of michigan","university of wisconsin",
+  "university of minnesota","ohio state university","pennsylvania state university","purdue university",
+  "georgia institute of technology","university of texas","university of washington","university of illinois",
+  "carnegie mellon","boston university","northeastern university","rutgers","arizona state university",
+  "university of florida","university of north carolina","north carolina state university","texas a&m",
+  // Health systems / research nonprofits
+  "mayo clinic","cleveland clinic","mass general brigham","brigham and women","massachusetts general hospital",
+  "cedars-sinai","new york-presbyterian","mount sinai","memorial sloan kettering","dana-farber",
+  "st. jude children","boston children's hospital","children's hospital","fred hutchinson","broad institute",
+  "scripps research","salk institute","cold spring harbor","jackson laboratory","rand corporation",
+  "battelle","sri international","research triangle institute","rti international","kaiser permanente"
+];
+const CAP_EXEMPT_RX=/(^|\b)(university|universities|college|school district|public schools|institute of technology|academy)\b|\b(hospital|health system|medical center|medical system|children's|cancer center|school of medicine)\b/i;
+function normCo(s){return String(s||"").toLowerCase()
+  .replace(/[.,]/g,"").replace(/&/g," and ")
+  .replace(/\b(inc|llc|l\.l\.c|ltd|limited|corp|corporation|co|company|plc|lp|llp|gmbh|holdings|group|usa|us)\b/g,"")
+  .replace(/\s+/g," ").trim();}
+function isCapExempt(company){
+  const n=normCo(company); if(!n) return false;
+  if(CAP_EXEMPT_NAMES.some(x=>n.includes(normCo(x)))) return true;
+  return CAP_EXEMPT_RX.test(company||"");
+}
+
+/* ============================ SPONSORSHIP DATA (optional sponsors.json) ============================ */
+/* Built by build_sponsors.py from USCIS Employer Data Hub + DOL LCA files. Absent = unknown. */
+let SPONSORS=null, sponsorsMeta=null;
+function sponsorLookup(company){
+  if(!SPONSORS) return null;
+  const n=normCo(company); if(!n) return null;
+  if(SPONSORS[n]) return SPONSORS[n];
+  // light fuzzy: try prefix containment against known keys
+  for(const k in SPONSORS){ if(k.length>6 && (n.startsWith(k)||k.startsWith(n))) return SPONSORS[k]; }
+  return null;
+}
+function sponsorInfo(company){
+  const rec=sponsorLookup(company);
+  if(!rec) return {state:"unknown"};
+  const last=rec.lastFiled||0, thisYr=new Date().getFullYear();
+  const stale=(thisYr-last)>=3;
+  return {state: stale?"stopped":"sponsors", last, total:rec.total||0,
+          initRate: (rec.ia+rec.id)?Math.round(rec.ia/(rec.ia+rec.id)*100):null,
+          ia:rec.ia||0, id:rec.id||0, ca:rec.ca||0, cd:rec.cd||0, medianWage:rec.medianWage||null};
+}
+
+/* ============================ APIFY FETCH ============================ */
+async function fetchLive(){
+  if(!st.token){throw new Error("No Apify token saved. Open ‘Data & API’ and paste your token.");}
+  const actor=currentActor();
+  const limit=Math.max(actor.minLimit,Math.min(10000,parseInt(st.search.limit)||actor.minLimit));
+  const input={
+    limit,
+    descriptionType:"text",
+    titleSearch: st.search.titles.split(",").map(s=>s.trim()).filter(Boolean),
+    locationSearch: st.search.locations.split(",").map(s=>s.trim()).filter(Boolean)
+  };
+  if(actor.hasTimeRange){ input.timeRange=st.search.timeRange; input.includeAi=true; }
+  // 0) desktop app (Tauri) → native Rust request, no CORS
+  if(window.__TAURI__&&window.__TAURI__.core&&typeof window.__TAURI__.core.invoke==="function"){
+    return await window.__TAURI__.core.invoke("fetch_jobs",{token:st.token,input,actor:actor.slug});
+  }
+  // 1) try same-origin proxy (server.js); 2) fall back to direct Apify call
+  try{
+    const r=await fetch("/api/jobs",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token:st.token,input,actor:actor.slug})});
+    if(r.ok)return await r.json();
+  }catch(e){/* no proxy; try direct */}
+  const url=`https://api.apify.com/v2/acts/${actor.slug}/run-sync-get-dataset-items?token=${encodeURIComponent(st.token)}`;
+  const r2=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(input)});
+  if(!r2.ok){const t=await r2.text().catch(()=>"");throw new Error("Apify returned "+r2.status+(t?": "+t.slice(0,160):""));}
+  return await r2.json();
+}
+function buildSalary(it){
+  const u={YEAR:"/yr",HOUR:"/hr",MONTH:"/mo",WEEK:"/wk",DAY:"/day"};
+  const min=it.ai_salary_minvalue, max=it.ai_salary_maxvalue, unit=u[it.ai_salary_unittext]||"";
+  const cur=(it.ai_salary_currency==="USD"||!it.ai_salary_currency)?"$":(it.ai_salary_currency+" ");
+  if(min&&max)return`${cur}${Number(min).toLocaleString()}–${cur==="$"?"$":""}${Number(max).toLocaleString()}${unit}`;
+  if(min)return`${cur}${Number(min).toLocaleString()}${unit}+`;
+  return"Not listed";
+}
+function transform(items){
+  const out=[],seen=new Set();
+  for(const it of items){
+    if(!it||!it.url||!it.title)continue;
+    const key=it.url.split("?")[0];
+    const k2=(it.title+"|"+(it.organization||"")).toLowerCase();
+    if(seen.has(key)||seen.has(k2))continue; seen.add(key);seen.add(k2);
+    const skills=(it.ai_key_skills||[]).slice(0,14);
+    const summary=(it.ai_requirements_summary||"").trim();
+    let full=(it.description_text||"").replace(/\r/g,"").replace(/\n{3,}/g,"\n\n").trim();
+    if(full.length>6000) full=full.slice(0,6000)+"\n\n…(truncated — open the posting for the full description)";
+    let jd=full;
+    if(summary && (!full || !full.toLowerCase().includes(summary.slice(0,40).toLowerCase())))
+      jd = "▸ Key requirements: "+summary+(full?"\n\n"+full:"");
+    if(!jd) jd="No description text was provided for this role. Open the posting to read the full description.";
+    if(st.search.skipClearance){
+      const blob=(jd+" "+skills.join(" ")+" "+it.title+" "+(it.ai_keywords||[]).join(" ")).toLowerCase();
+      if(/secret clearance|security clearance|top secret|ts\/sci|ts sci|sci clearance|active clearance|polygraph/.test(blob))continue;
+    }
+    out.push({
+      id: String(it.id||key),
+      title: it.title.trim(),
+      company: it.organization||"—",
+      ats: atsName(it.source),
+      location: (it.locations_derived&&it.locations_derived.length?it.locations_derived.join(" / "):(it.countries_derived||["United States"]).join(", ")),
+      arr: it.ai_work_arrangement||(it.remote_derived?"Remote OK":"On-site"),
+      salary: buildSalary(it),
+      postedAt: it.date_posted||it.date_created||new Date().toISOString(),
+      exp: it.ai_experience_level||"",
+      base: 60,
+      skills,
+      jd,
+      url: it.url
+    });
+  }
+  return out;
+}
+async function doFetch(statusEl){
+  st.loading=true; if(statusEl){statusEl.className="status";statusEl.innerHTML='<span class="spin"></span>Contacting Apify and pulling fresh roles…';}
+  try{
+    const items=await fetchLive();
+    const jobs=transform(items);
+    if(!jobs.length)throw new Error("Apify returned 0 usable roles for these filters. Try a wider time range or different titles.");
+    const stamp=new Date().toISOString();
+    // Anything without a first-seen record is new in this batch.
+    let fresh=0;
+    jobs.forEach(j=>{ if(!st.seen[j.id]){ st.seen[j.id]=stamp; fresh++; } });
+    // Keep the seen map from growing forever: drop ids not in the last ~2000 fetched jobs.
+    const keep=new Set(jobs.map(j=>j.id));
+    const ids=Object.keys(st.seen);
+    if(ids.length>4000) ids.forEach(id=>{ if(!keep.has(id)) delete st.seen[id]; });
+    st.jobs=jobs; st.anchor=stamp; st.fetched=stamp;
+    // record spend
+    const c=estCost(st.search.source, st.search.limit);
+    const mk=stamp.slice(0,7);
+    st.spend[mk]=Math.round(((st.spend[mk]||0)+c.usd)*100)/100;
+    lset(LS.jobs,st.jobs);lset(LS.anchor,st.anchor);lset(LS.fetched,st.fetched);
+    lset(LS.seen,st.seen);lset(LS.spend,st.spend);pushDisk();
+    st.loading=false;
+    if(statusEl){statusEl.className="status ok";statusEl.innerHTML="✓ Loaded "+jobs.length+" roles — <b style='color:var(--gold)'>"+fresh+" new</b> since your last fetch. Est. cost ~$"+c.usd.toFixed(2)+" · this month ~$"+(st.spend[mk]||0).toFixed(2)+".";}
+    renderList(); renderStats(); renderTopMeta();
+    return true;
+  }catch(e){
+    st.loading=false;
+    if(statusEl){statusEl.className="status err";statusEl.innerHTML="⚠ "+esc(e.message)+"<br><br>Tip: if you opened the file directly (file://) and the browser blocks the request, run the included <b>server.js</b> (<code>node server.js</code>) and open <b>http://localhost:5173</b>. Your bundled snapshot is still loaded below.";}
+    return false;
+  }
+}
+
+/* ============================ DERIVE + FILTER ============================ */
+/* Composite = skills fit, adjusted for the things that actually decide a visa job search:
+   does this employer sponsor, are they cap-exempt (no lottery), and is the role senior enough. */
+function compositeOf(skillsScore,capX,sp,level){
+  let mult=1;
+  if(capX) mult*=1.25;                                   // no lottery, files year-round
+  if(sp.state==="sponsors") mult*=1.20;
+  else if(sp.state==="stopped") mult*=0.85;              // filed once, but not lately
+  else if(sp.state==="none") mult*=0.55;                 // never filed
+  if(level==="Entry") mult*=0.95;                        // usually filed at Level I wages
+  if(level==="Director+"||level==="Manager") mult*=0.9;  // rarely sponsored at this level
+  return Math.max(0,Math.min(100,Math.round(skillsScore*mult)));
+}
+function scored(){
+  return st.jobs.map(j=>{
+    const m=matchSkills(st.resume,j.skills);
+    const skills=st.resume.trim()?Math.round(m.score*0.7+(j.base||50)*0.3):(j.base||50);
+    const level=levelOf(j.title,j.exp);
+    const capX=isCapExempt(j.company);
+    let sp=sponsorInfo(j.company);
+    if(sp.state==="unknown"&&SPONSORS) sp={state:"none"};  // data loaded but no record => never filed
+    const composite=compositeOf(skills,capX,sp,level);
+    return Object.assign({},j,{matched:m.matched,missing:m.missing,skillsScore:skills,score:composite,
+      level,capX,sp,states:placeTags(j.location),ageH:ageHours(j.postedAt,st.anchor),
+      isNew: !!(st.seen[j.id]&&st.fetched&&st.seen[j.id]===st.fetched)});
+  });
+}
+function filtered(){
+  const f=st.f;
+  let list=scored().filter(j=>{
+    if(st.dismissed[j.id])return false;
+    if(st.blocklist.length){const c=normCo(j.company);if(st.blocklist.some(b=>c.includes(b)))return false;}
+    if(f.newOnly&&!j.isNew)return false;
+    if(f.capOnly&&!j.capX)return false;
+    if(f.sponsor==="sponsors"&&j.sp.state!=="sponsors")return false;
+    if(f.sponsor==="capexempt"&&!j.capX)return false;
+    if(f.sponsor==="norecord"&&j.sp.state==="sponsors")return false;
+    if(j.score<f.minMatch)return false;
+    if(f.arr.length&&!f.arr.includes(j.arr))return false;
+    if(f.ats&&j.ats!==f.ats)return false;
+    if(f.loc&&!j.states.includes(f.loc))return false;
+    if(f.level.length&&!f.level.includes(j.level))return false;
+    if(f.exp.length&&!f.exp.includes(j.exp))return false;
+    if(f.posted&&j.ageH>f.posted)return false;
+    if(f.salaryOnly&&j.salary==="Not listed")return false;
+    const ap=st.apps[j.id]&&st.apps[j.id].applied;
+    if(f.status==="applied"&&!ap)return false;
+    if(f.status==="todo"&&ap)return false;
+    if(f.q.trim()){const hay=(j.title+" "+j.company+" "+j.location+" "+j.skills.join(" ")).toLowerCase();if(!hay.includes(f.q.toLowerCase()))return false;}
+    return true;
+  });
+  list.sort((a,b)=>{
+    if(f.sort==="match")return b.score-a.score;
+    if(f.sort==="newest")return a.ageH-b.ageH;
+    if(f.sort==="company")return a.company.localeCompare(b.company);
+    if(f.sort==="title")return a.title.localeCompare(b.title);
+    if(f.sort==="salary")return (b.salary!=="Not listed")-(a.salary!=="Not listed");
+    return 0;});
+  return list;
+}
+function lists(){
+  const all=scored();
+  const ats=[...new Set(all.map(j=>j.ats))].sort();
+  const loc=[...new Set(all.flatMap(j=>j.states))].sort((a,b)=>{const r=x=>x==="Nationwide (US)"?0:x==="Remote"?1:2;return r(a)-r(b)||a.localeCompare(b);});
+  const level=LEVEL_ORDER.filter(l=>all.some(j=>j.level===l));
+  const exp=["0-2","2-5","5-10","10+"].filter(e=>all.some(j=>j.exp===e));
+  return{ats,loc,level,exp};
+}
+
+/* ============================ RENDER ============================ */
+function counts(){const ap=Object.values(st.apps).filter(a=>a.applied).length;const sv=Object.values(st.apps).filter(a=>a.savedJD).length;const all=scored();const avg=all.length?Math.round(all.reduce((s,j)=>s+j.score,0)/all.length):0;return{ap,sv,avg};}
+
+function shell(){
+  const {ats,loc,level,exp}=lists();
+  const f=st.f;
+  const opt=(arr,sel)=>arr.map(a=>`<option value="${esc(a)}"${a===sel?" selected":""}>${esc(a)}</option>`).join("");
+  document.getElementById("app").innerHTML=`
+  <header>
+    <div>
+      <div class="kicker">APPLICATION COMMAND CENTER</div>
+      <div class="h1">The Analyst's Desk</div>
+      <div class="sub" id="topmeta"></div>
+    </div>
+    <div class="statRow">
+      <div class="stat"><div style="color:var(--teal)">${ic('bld')}</div><div class="v" id="st-roles">0</div><div class="l">Roles</div></div>
+      <div class="stat"><div style="color:var(--gold)">${ic('check')}</div><div class="v" id="st-applied" style="color:var(--gold)">0</div><div class="l">Applied</div></div>
+      <div class="stat"><div style="color:var(--teal)">${ic('book')}</div><div class="v" id="st-saved">0</div><div class="l">Saved JDs</div></div>
+      <div class="stat"><div style="color:var(--teal)">▲</div><div class="v" id="st-avg">0%</div><div class="l">Avg match</div></div>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <button class="gbtn primary" id="btn-fetch">⟳ Fetch fresh jobs</button>
+    <button class="gbtn" id="btn-api">⚙ Data &amp; API</button>
+    <button class="gbtn" id="btn-resume">▤ Resume</button>
+    <button class="gbtn" id="btn-apps" style="border-color:#3a4150"><b>▣ My Applications</b> <span id="appsCount" style="color:var(--gold);font-family:var(--mono)"></span></button>
+    <button class="gbtn" id="btn-funnel">◔ Funnel</button>
+    <button class="gbtn" id="btn-me">☺ My Profile</button>
+    <button class="gbtn" id="btn-csv">⤓ Export CSV</button>
+    <div style="flex:1"></div>
+    <button class="gbtn warn" id="btn-reset">⟲ Reset</button>
+  </div>
+
+  <div class="panel" id="resumePanel" style="display:none">
+    <div class="ptitle">✦ Your resume drives the match scores</div>
+    <div class="note">Paste resume text or upload a <b>.txt</b> file. (For PDFs, copy the text and paste it.) Scores recompute instantly.</div>
+    <textarea id="resumeBox" spellcheck="false">${esc(st.resume)}</textarea>
+    <div style="display:flex;gap:10px;margin-top:10px;align-items:center;flex-wrap:wrap">
+      <label class="up">↑ Upload .txt<input type="file" id="resumeUp" accept=".txt,text/plain" style="display:none"></label>
+      <button class="gbtn" id="resumeSample">Restore sample resume</button>
+      <button class="gbtn" id="resumeClear">Clear</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="searchWrap">🔍 <input id="q" placeholder="Search title, company, location, skill…" value="${esc(f.q)}"></div>
+    <div class="chipwrap" style="margin-top:12px">
+      <button class="chip${f.newOnly?" on":""}" id="newChip">✦ New since last fetch</button>
+      <button class="chip${f.capOnly?" on":""}" id="capChip">🎓 Cap-exempt (no lottery)</button>
+      <select id="sponsorF" style="width:auto">
+        <option value="any">Sponsorship: any</option>
+        <option value="sponsors"${f.sponsor==="sponsors"?" selected":""}>Has H-1B filing history</option>
+        <option value="capexempt"${f.sponsor==="capexempt"?" selected":""}>Cap-exempt only</option>
+        <option value="norecord"${f.sponsor==="norecord"?" selected":""}>No sponsor record</option>
+      </select>
+    </div>
+    <div class="grid">
+      <div><div class="flabel">Min match · <span id="mmlbl">${f.minMatch}</span>%</div><input type="range" id="minMatch" min="0" max="100" value="${f.minMatch}"></div>
+      <div><div class="flabel">Location</div><select id="loc"><option value="">All locations</option>${opt(loc,f.loc)}</select></div>
+      <div><div class="flabel">ATS platform</div><select id="ats"><option value="">All platforms</option>${opt(ats,f.ats)}</select></div>
+      <div><div class="flabel">Status</div><select id="status"><option value="all">All roles</option><option value="applied"${f.status==="applied"?" selected":""}>Applied only</option><option value="todo"${f.status==="todo"?" selected":""}>Not yet applied</option></select></div>
+      <div><div class="flabel">Sort by</div><select id="sort">
+        <option value="match">Match score</option><option value="newest">Newest first</option><option value="salary">Salary listed first</option><option value="company">Company A–Z</option><option value="title">Title A–Z</option></select></div>
+    </div>
+    <div class="sect"><div class="flabel">${ic('clock')} Posted within (of capture time)</div><div class="chipwrap" id="postedChips">
+      <button class="chip${f.posted===0?" on":""}" data-posted="0">Any time</button>
+      ${POSTED_OPTS.map(o=>`<button class="chip${f.posted===o.h?" on":""}" data-posted="${o.h}">Past ${o.l}</button>`).join("")}
+    </div></div>
+    <div class="sect"><div class="flabel">Role level</div><div class="chipwrap" id="levelChips">
+      ${level.map(l=>`<button class="chip${f.level.includes(l)?" on":""}" data-level="${esc(l)}">${esc(l)}</button>`).join("")}</div></div>
+    <div class="sect"><div class="flabel">Experience required</div><div class="chipwrap" id="expChips">
+      ${exp.map(e=>`<button class="chip${f.exp.includes(e)?" on":""}" data-exp="${e}">${EXP_LABEL[e]}</button>`).join("")}</div></div>
+    <div class="sect"><div class="flabel">Work arrangement</div><div class="chipwrap" id="arrChips">
+      ${ARR_LIST.map(a=>`<button class="chip${f.arr.includes(a)?" on":""}" data-arr="${esc(a)}">${esc(a)}</button>`).join("")}
+      <button class="chip${f.salaryOnly?" on":""}" id="salaryChip">$ Salary listed</button></div></div>
+    <div style="display:flex;align-items:center;margin-top:14px">
+      <button class="clear" id="clearF">clear all filters</button><div style="flex:1"></div>
+      <div style="font-family:var(--mono);font-size:12px;color:#7c8089" id="shown">0 shown</div>
+    </div>
+  </div>
+
+  <div class="list" id="list"></div>
+
+  <footer id="footer"></footer>
+  <div id="modalRoot"></div>`;
+  wire();
+  renderList(); renderStats(); renderTopMeta();
+}
+
+function renderTopMeta(){
+  const el=document.getElementById("topmeta");if(!el)return;
+  const live=st.fetched?("live · fetched "+new Date(st.fetched).toLocaleString()):("offline snapshot · "+SNAPSHOT_LABEL);
+  el.innerHTML="Data-analyst roles from company career sites · <b style='color:var(--gold)'>"+esc(live)+"</b>";
+  const fz=document.getElementById("footer");
+  const store = diskMode
+    ? "<b style='color:#8fd093'>Auto-saving to applications.json on your disk</b> (running behind server.js)."
+    : "Your applications are saved in this browser; use <b>My Applications → Backup</b> to keep a copy on disk, or run <b>server.js</b> for automatic disk saving.";
+  if(fz)fz.innerHTML="Storage: "+store+" &nbsp;·&nbsp; Posted-within is measured against capture time so buckets stay accurate. Workday postings report a date only. Fetch cost is billed by Apify per result — keep the limit modest and run once a day to control spend.";
+}
+function renderStats(){const c=counts();
+  const a=document.getElementById("st-roles");if(a)a.textContent=st.jobs.length;
+  const b=document.getElementById("st-applied");if(b)b.textContent=c.ap;
+  const d=document.getElementById("st-saved");if(d)d.textContent=c.sv;
+  const e=document.getElementById("st-avg");if(e)e.textContent=c.avg+"%";
+  const ac=document.getElementById("appsCount");if(ac)ac.textContent=c.ap?`(${c.ap})`:"";}
+function renderList(){
+  const el=document.getElementById("list");if(!el)return;
+  const list=filtered();
+  const sh=document.getElementById("shown");if(sh)sh.textContent=list.length+" shown";
+  if(!list.length){el.innerHTML='<div class="empty">No roles match these filters. Loosen them, lower the min-match, or fetch a wider time range.</div>';return;}
+  el.innerHTML=list.map((j,i)=>{
+    const a=st.apps[j.id]||{};
+    const col=scoreColor(j.score);
+    return `<article class="card" style="animation-delay:${i*26}ms">
+      <div class="mcol">
+        <div class="score" style="color:${col}">${j.score}<span style="font-size:13px">%</span></div>
+        <div class="sbarbg"><div class="sbar" style="width:${j.score}%;background:${col}"></div></div>
+        <div class="slbl">${j.matched.length}/${j.skills.length} skills</div>
+      </div>
+      <div style="flex:1;min-width:0">
+        <div class="ctop">
+          <h3 class="jtitle">${esc(j.title)}</h3>
+          ${j.isNew?`<span class="badge b-new">✦ NEW</span>`:""}
+          <span class="age">${ic('clock')} ${fmtAge(j.ageH)}</span>
+          ${a.applied?`<span class="tag applied">${ic('check')} applied ${esc(a.appliedDate||"")}</span>`:""}
+          ${a.applied?`<select class="stageSel s-${esc(a.stage||"Applied")}" data-stage-id="${esc(j.id)}" title="Pipeline stage">${STAGES.map(s=>`<option${(a.stage||"Applied")===s?" selected":""}>${esc(s)}</option>`).join("")}</select>`:""}
+        </div>
+        <div class="metarow">
+          <span class="meta">${ic('bld')} ${esc(j.company)}</span>
+          <span class="badge b-ats">${esc(j.ats)}</span>
+          <span class="meta">${ic('pin')} ${esc(j.location)}</span>
+          <span class="badge b-arr">${esc(j.arr)}</span>
+          <span class="badge b-lvl">${esc(j.level)}${j.exp?" · "+EXP_LABEL[j.exp]:""}</span>
+          <span class="meta" style="color:${j.salary==="Not listed"?"#6b6f78":"#cdb87a"}">${esc(j.salary)}</span>
+        </div>
+        <div class="metarow" style="margin-top:-4px">
+          ${j.capX?`<span class="badge b-cap" title="Curated list + keyword match — verify with the employer">🎓 Cap-exempt · no lottery</span>`:""}
+          ${sponsorBadge(j)}
+          ${everifyBadge(j)}
+          ${j.skillsScore!==j.score?`<span class="badge b-lvl" title="Skills fit before visa weighting">skills ${j.skillsScore}%</span>`:""}
+        </div>
+        <div class="skills">
+          ${j.matched.slice(0,8).map(s=>`<span class="sk m">${esc(s)}</span>`).join("")}
+          ${j.missing.slice(0,4).map(s=>`<span class="sk x">${esc(s)}</span>`).join("")}
+        </div>
+        ${st.expanded[j.id]?`<div class="jd"><div class="jdl">JOB DESCRIPTION</div>${esc(j.jd)}</div>`:""}
+        <div class="actions">
+          <button class="abtn${a.applied?" applied":""}" data-act="apply" data-id="${esc(j.id)}">${a.applied?ic('check')+" Applied":ic('circle')+" Mark as applied"}</button>
+          <button class="abtn sm${a.savedJD?" saved":""}" data-act="save" data-id="${esc(j.id)}">${ic('book')} ${a.savedJD?"JD saved":"Save JD"}</button>
+          <button class="abtn sm" data-act="view" data-id="${esc(j.id)}">${st.expanded[j.id]?"Hide JD":"View JD"}</button>
+          <button class="abtn sm" data-act="dismiss" data-id="${esc(j.id)}" title="Hide this role from all future fetches">✕ Dismiss</button>
+          <a class="apply" data-act="prep" data-id="${esc(j.id)}" href="${esc(j.url)}" target="_blank" rel="noreferrer">Apply on ${esc(j.ats)} ${ic('ext')}</a>
+        </div>
+      </div>
+    </article>`;
+  }).join("");
+}
+
+function sponsorBadge(j){
+  if(!SPONSORS) return "";
+  const s=j.sp;
+  if(s.state==="sponsors"){
+    const rate=s.initRate!=null?` · ${s.initRate}% initial approval`:"";
+    return `<span class="badge b-spon" title="Initial petitions ${s.ia} approved / ${s.id} denied. Continuing (renewals) excluded — they inflate headline rates.">✓ Sponsors · ${s.total} filings, last ${s.last}${rate}</span>`;
+  }
+  if(s.state==="stopped") return `<span class="badge b-stop" title="Filed in the past but nothing recent">⚠ Stopped filing · last ${s.last}</span>`;
+  if(s.state==="none") return `<span class="badge b-none" title="No H-1B filing found in the loaded data">✗ No sponsor record</span>`;
+  return "";
+}
+function everifyBadge(j){
+  const v=st.everify[normCo(j.company)];
+  if(v===true) return `<span class="badge b-spon" title="You marked this employer as E-Verify enrolled">✓ E-Verify</span>`;
+  if(v===false) return `<span class="badge b-none" title="You marked this employer as NOT E-Verify enrolled — blocks the STEM OPT 24-month extension">✗ No E-Verify</span>`;
+  return "";
+}
+
+/* ============================ MODALS ============================ */
+function closeModal(){document.getElementById("modalRoot").innerHTML="";}
+function jobById(id){return scored().find(j=>String(j.id)===String(id));}
+
+function openApiModal(){
+  const s=st.search;
+  document.getElementById("modalRoot").innerHTML=`
+  <div class="overlay" data-close="1"><div class="modal">
+    <button class="mx" data-close="1">×</button>
+    <div class="mkick">DATA &amp; API</div>
+    <div class="mtitle">Live job feed</div>
+    <div class="note">Pulls fresh roles from company career sites via Apify. Your token is saved only in this browser on this computer and is sent only to Apify.</div>
+    <div class="field"><label>Apify API token</label><input type="password" id="tok" placeholder="apify_api_..." value="${esc(st.token)}"></div>
+    <div class="note" style="margin-top:6px">Get a token at <b>console.apify.com → Settings → Integrations → API tokens</b>.</div>
+    <div class="field"><label>Job source</label>
+      <select id="s-source">
+        <option value="feed"${s.source==="feed"?" selected":""}>${esc(ACTORS.feed.label)}</option>
+        <option value="api"${s.source==="api"?" selected":""}>${esc(ACTORS.api.label)}</option>
+      </select></div>
+    <div class="field"><label>Saved searches</label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <select id="p-load" style="flex:1;min-width:140px"><option value="">— load a saved search —</option>${Object.keys(st.profiles).map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join("")}</select>
+        <button class="gbtn" id="p-save" style="padding:8px 12px">Save current</button>
+        <button class="gbtn" id="p-del" style="padding:8px 12px">Delete</button>
+      </div></div>
+    <div class="field"><label>Presets</label><div class="chipwrap">
+      ${Object.keys(PRESETS).map(p=>`<button class="chip" data-preset="${esc(p)}">${esc(p)}</button>`).join("")}
+    </div></div>
+    <div class="field"><label>Job titles (comma-separated)</label><input id="s-titles" value="${esc(s.titles)}"></div>
+    <div class="field"><label>Locations (comma-separated)</label><input id="s-loc" value="${esc(s.locations)}"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="field" style="margin-top:14px" id="timeWrap"><label>Posted within (API only)</label>
+        <select id="s-time">
+          <option value="1h"${s.timeRange==="1h"?" selected":""}>Past 1 hour</option>
+          <option value="24h"${s.timeRange==="24h"?" selected":""}>Past 24 hours</option>
+          <option value="7d"${s.timeRange==="7d"?" selected":""}>Past 7 days</option>
+          <option value="6m"${s.timeRange==="6m"?" selected":""}>All active (backfill)</option>
+        </select></div>
+      <div class="field" style="margin-top:14px"><label>Max results</label><input type="number" id="s-limit" min="10" max="10000" value="${esc(s.limit)}"></div>
+    </div>
+    <div class="field"><label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="s-clear" ${s.skipClearance?"checked":""} style="width:auto"> Skip roles requiring a security clearance</label></div>
+    <div class="field"><label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="s-auto" ${st.autofetch?"checked":""} style="width:auto"> Auto-fetch once a day when I open the app <span style="color:var(--mut)">(spends money — see estimate below)</span></label></div>
+    <div class="field"><label>Sponsorship data (optional)</label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <label class="up" style="cursor:pointer">⇪ Load sponsors.json<input type="file" id="sponsUp" accept="application/json,.json" style="display:none"></label>
+        <span id="sponsInfo" class="note" style="margin:0"></span>
+      </div>
+      <div class="note" style="margin-top:6px">Build it by running <b>build_sponsors.py</b> (included) on the USCIS + DOL public files. Without it, sponsorship badges stay hidden and scores fall back to pure skills fit.</div>
+    </div>
+    <div class="field"><label>Blocked companies (comma-separated — hidden from every fetch)</label>
+      <input id="s-block" placeholder="e.g. jobgether, robert half, insight global" value="${esc(st.blocklist.join(", "))}"></div>
+    <div class="field"><label>Dismissed roles</label>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <span class="note" style="margin:0">${Object.keys(st.dismissed).length} hidden</span>
+        <button class="gbtn" id="s-undismiss" style="padding:7px 12px">Restore all</button>
+      </div></div>
+    <div id="costEst" class="status" style="display:block"></div>
+    <div class="status" style="display:block;margin-top:8px">Apify spend — this month: <b style="color:var(--gold)">$${(st.spend[new Date().toISOString().slice(0,7)]||0).toFixed(2)}</b> · all time: <b>$${Object.values(st.spend).reduce((a,b)=>a+b,0).toFixed(2)}</b></div>
+    <div id="apiStatus" class="status" style="display:none"></div>
+    <div style="display:flex;flex-direction:column;gap:9px;margin-top:18px">
+      <button class="mp" id="doFetch">⟳ Save &amp; fetch fresh jobs</button>
+      <button class="ms" id="saveOnly">Save settings only</button>
+      <button class="mg" data-close="1">Close</button>
+    </div>
+  </div></div>`;
+  const root=document.getElementById("modalRoot");
+  root.querySelectorAll('[data-close]').forEach(x=>x.addEventListener("click",e=>{if(e.target.dataset.close)closeModal();}));
+  const srcSel=root.querySelector("#s-source"), limEl=root.querySelector("#s-limit"), costEl=root.querySelector("#costEst"), timeWrap=root.querySelector("#timeWrap");
+  const refreshCost=()=>{
+    const src=srcSel.value, a=ACTORS[src];
+    timeWrap.style.opacity = a.hasTimeRange ? "1" : "0.4";
+    if(+limEl.value < a.minLimit) limEl.value = a.minLimit;
+    limEl.min = a.minLimit;
+    const c=estCost(src, limEl.value);
+    costEl.innerHTML = `Estimated cost this fetch: <b style="color:var(--gold)">~$${c.usd.toFixed(2)}</b> for ${c.n} jobs ($${a.perJob}/job${a.start?` + $${a.start} start`:""}). ${src==="feed"?"Feed returns the newest jobs; use the on-screen ‘Posted within’ filter to narrow by time.":"API lets you set an exact time window."}`;
+  };
+  srcSel.addEventListener("change",refreshCost);
+  limEl.addEventListener("input",refreshCost);
+  refreshCost();
+  // sponsors.json status + loader
+  const sInfo=root.querySelector("#sponsInfo");
+  const showSpons=()=>{ sInfo.innerHTML = SPONSORS
+    ? `<span style="color:#8fd093">✓ ${Object.keys(SPONSORS).length.toLocaleString()} employers loaded${sponsorsMeta&&sponsorsMeta.generatedAt?" · built "+esc(String(sponsorsMeta.generatedAt).slice(0,10)):""}</span>`
+    : `<span style="color:var(--mut)">not loaded — badges hidden</span>`; };
+  showSpons();
+  root.querySelector("#sponsUp").addEventListener("change",ev=>{
+    const f=ev.target.files&&ev.target.files[0];if(!f)return;const rd=new FileReader();
+    rd.onload=()=>{try{ const d=JSON.parse(String(rd.result||"{}"));
+      SPONSORS=d.employers||d; sponsorsMeta=d.meta||{generatedAt:d.generatedAt};
+      try{ lset("adesk.sponsors",{employers:SPONSORS,meta:sponsorsMeta}); }
+      catch(err){ /* too big for localStorage — keep in memory for this session */ }
+      showSpons();renderList();renderStats();
+    }catch(err){alert("Could not read sponsors.json: "+err.message);}};
+    rd.readAsText(f);
+  });
+  // presets
+  root.querySelectorAll("[data-preset]").forEach(b=>b.addEventListener("click",()=>{
+    const p=PRESETS[b.dataset.preset];if(!p)return;
+    root.querySelector("#s-titles").value=p.titles; root.querySelector("#s-loc").value=p.locations;
+  }));
+  // saved searches
+  root.querySelector("#p-load").addEventListener("change",e=>{
+    const p=st.profiles[e.target.value];if(!p)return;
+    root.querySelector("#s-titles").value=p.titles||""; root.querySelector("#s-loc").value=p.locations||"";
+    if(p.source)srcSel.value=p.source; if(p.limit)limEl.value=p.limit;
+    if(p.timeRange)root.querySelector("#s-time").value=p.timeRange;
+    refreshCost();
+  });
+  root.querySelector("#p-save").addEventListener("click",()=>{
+    const name=prompt("Name this search (e.g. 'Cap-exempt MD'):");if(!name)return;
+    st.profiles[name]={source:srcSel.value,titles:root.querySelector("#s-titles").value,locations:root.querySelector("#s-loc").value,timeRange:root.querySelector("#s-time").value,limit:limEl.value};
+    lset(LS.profiles,st.profiles);pushDisk();openApiModal();
+  });
+  root.querySelector("#p-del").addEventListener("click",()=>{
+    const n=root.querySelector("#p-load").value;if(!n)return alert("Pick a saved search to delete.");
+    delete st.profiles[n];lset(LS.profiles,st.profiles);pushDisk();openApiModal();
+  });
+  const grab=()=>{st.token=root.querySelector("#tok").value.trim();
+    st.search={source:srcSel.value,titles:root.querySelector("#s-titles").value,locations:root.querySelector("#s-loc").value,timeRange:root.querySelector("#s-time").value,limit:limEl.value,skipClearance:root.querySelector("#s-clear").checked};
+    st.autofetch=root.querySelector("#s-auto").checked;
+    st.blocklist=root.querySelector("#s-block").value.split(",").map(x=>normCo(x)).filter(Boolean);
+    lset(LS.token,st.token);lset(LS.search,st.search);lset(LS.autofetch,st.autofetch);lset(LS.blocklist,st.blocklist);pushDisk();};
+  root.querySelector("#s-undismiss").addEventListener("click",()=>{st.dismissed={};lset(LS.dismissed,st.dismissed);pushDisk();renderList();openApiModal();});
+  root.querySelector("#saveOnly").addEventListener("click",()=>{grab();closeModal();});
+  root.querySelector("#doFetch").addEventListener("click",async()=>{grab();const sEl=root.querySelector("#apiStatus");sEl.style.display="block";const ok=await doFetch(sEl);if(ok)setTimeout(()=>{closeModal();shell();},900);});
+}
+
+function openSaveJDPrompt(id,job){
+  document.getElementById("modalRoot").innerHTML=`
+  <div class="overlay" data-close="1"><div class="modal" style="max-width:430px">
+    <button class="mx" data-close="1">×</button>
+    <div class="mkick" style="color:var(--green)">${ic('check')} MARKED AS APPLIED</div>
+    <div class="mtitle">Added to your applications</div>
+    <div class="mjob">${esc(job.title)}<br><span style="color:var(--mut);font-weight:400">${esc(job.company)} · ${esc(job.ats)}</span></div>
+    <div class="note">It's now counted in <b>Applied</b> and tracked under <b>My Applications</b>. Want to also save this job's description so you keep it after the posting disappears?</div>
+    <div style="display:flex;flex-direction:column;gap:9px;margin-top:16px">
+      <button class="mp" id="cSave">${ic('book')} Yes — save the job description</button>
+      <button class="mg" data-close="1">No thanks</button>
+    </div>
+  </div></div>`;
+  const root=document.getElementById("modalRoot");
+  root.querySelectorAll('[data-close]').forEach(x=>x.addEventListener("click",e=>{if(e.target.dataset.close)closeModal();}));
+  root.querySelector("#cSave").addEventListener("click",()=>{const cur=st.apps[id]||{};cur.savedJD=true;st.apps[id]=cur;saveApps();closeModal();renderList();renderStats();});
+}
+
+function backupToFile(){
+  const data={app:"AnalystsDesk",version:2,savedAt:new Date().toISOString(),apps:st.apps,resume:st.resume,search:st.search,
+    dismissed:st.dismissed,blocklist:st.blocklist,profiles:st.profiles,spend:st.spend,everify:st.everify,me:st.me};
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");a.href=url;a.download="analysts-desk-backup-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+function restoreFromFile(e){
+  const f=e.target.files&&e.target.files[0];if(!f)return;const rd=new FileReader();
+  rd.onload=()=>{try{const d=JSON.parse(String(rd.result||"{}"));
+    let n=0;
+    if(d.apps&&typeof d.apps==="object"){st.apps=Object.assign({},st.apps,d.apps);n=Object.keys(d.apps).length;}
+    if(d.resume) st.resume=d.resume;
+    if(d.search) st.search=Object.assign({},st.search,d.search);
+    if(d.dismissed) st.dismissed=Object.assign({},st.dismissed,d.dismissed);
+    if(d.blocklist) st.blocklist=d.blocklist;
+    if(d.profiles) st.profiles=Object.assign({},st.profiles,d.profiles);
+    if(d.spend) st.spend=Object.assign({},st.spend,d.spend);
+    if(d.everify) st.everify=Object.assign({},st.everify,d.everify);
+    if(d.me) st.me=d.me;
+    lset(LS.dismissed,st.dismissed);lset(LS.blocklist,st.blocklist);lset(LS.profiles,st.profiles);
+    lset(LS.spend,st.spend);lset(LS.everify,st.everify);lset(LS.me,st.me);
+    saveAll();
+    const rb=document.getElementById("resumeBox");if(rb)rb.value=st.resume;
+    openApps();renderList();renderStats();
+    alert("Restored "+n+" tracked roles from backup.");
+  }catch(err){alert("Could not read that backup file: "+err.message);}};
+  rd.readAsText(f);
+}
+function appEntries(){return Object.entries(st.apps).filter(([,v])=>v.applied||v.savedJD);}
+function appCardHtml(id,v){
+  const exp=appsExpanded[id];
+  const d=daysSince(v.appliedDate);
+  const fu=needsFollowUp(v);
+  const ev=st.everify[normCo(v.company)];
+  return `<div class="savedcard">
+    <div style="display:flex;justify-content:space-between;gap:10px">
+      <div style="font-weight:600">${esc(v.title)}</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">${v.applied?`<span class="tag applied">${ic('check')} ${esc(v.appliedDate||"")}</span>`:""}${v.savedJD?`<span class="tag saved">${ic('book')} JD</span>`:""}${fu?`<span class="tag saved" title="No movement in ${d} days">⏰ follow up</span>`:""}</div>
+    </div>
+    <div class="meta" style="margin-top:4px">${esc(v.company)} · ${esc(v.ats)} · ${esc(v.location)} · ${esc(v.salary)}${d!=null?` · ${d}d ago`:""}</div>
+    ${v.applied?`<div style="margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <span class="flabel" style="display:inline;margin:0">Stage</span>
+      <select class="stageSel s-${esc(v.stage||"Applied")}" data-drawer-stage="${esc(id)}">${STAGES.map(s=>`<option${(v.stage||"Applied")===s?" selected":""}>${esc(s)}</option>`).join("")}</select>
+      <span class="flabel" style="display:inline;margin:0">Interview</span>
+      <input type="date" data-idate="${esc(id)}" value="${esc(v.interviewDate||"")}" style="background:var(--ink);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:5px 8px;font-size:12px">
+      <span class="flabel" style="display:inline;margin:0">E-Verify</span>
+      <select data-everify="${esc(id)}" style="width:auto">
+        <option value=""${ev===undefined?" selected":""}>unknown</option>
+        <option value="yes"${ev===true?" selected":""}>yes</option>
+        <option value="no"${ev===false?" selected":""}>no</option>
+      </select>
+    </div>
+    <div style="margin-top:8px"><textarea data-note="${esc(id)}" placeholder="Notes — recruiter name, interview details, follow-up date…" style="min-height:54px;margin-top:0;font-size:12.5px">${esc(v.notes||"")}</textarea></div>`:""}
+    ${v.jd?`<button class="abtn sm" data-appview="${esc(id)}" style="margin-top:10px">${exp?"Hide job description":"View job description"}</button>`:""}
+    <button class="abtn sm" data-appdetail="${esc(id)}" style="margin-top:10px">${appsDetail[id]?"Hide full details":"▤ Full details"}</button>
+    ${appsDetail[id]?detailGridHtml(v):""}
+    ${exp&&v.jd?`<div class="jd" style="margin-top:8px"><div class="jdl">JOB DESCRIPTION</div>${esc(v.jd)}</div>`:""}
+    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+      <a class="abtn sm" href="${esc(v.url)}" target="_blank" rel="noreferrer">Open posting ${ic('ext')}</a>
+      <button class="abtn sm" data-unsave="${esc(id)}">Remove saved JD</button>
+      <button class="abtn sm" data-unapply="${esc(id)}">Remove</button>
+    </div>
+  </div>`;
+}
+function detailGridHtml(v){
+  const ev=st.everify[normCo(v.company)];
+  const spTxt = v.sponsor==="sponsors" ? `Sponsors — ${v.sponsorTotal||"?"} filings, last ${v.sponsorLast||"?"}${v.sponsorRate!=null?`, ${v.sponsorRate}% initial approval`:""}`
+    : v.sponsor==="stopped" ? `Stopped filing — last ${v.sponsorLast||"?"}`
+    : v.sponsor==="none" ? "No H-1B filing record found"
+    : "Unknown (sponsors.json not loaded when saved)";
+  const rows=[
+    ["Job title", v.title],
+    ["Company", v.company],
+    ["ATS / source", v.ats],
+    ["Location", v.location],
+    ["Work arrangement", v.arr],
+    ["Salary", v.salary],
+    ["Level / experience", (v.level||"—")+(v.exp?" · "+(EXP_LABEL[v.exp]||v.exp):"")],
+    ["Posted", v.postedAt?new Date(v.postedAt).toLocaleDateString():"—"],
+    ["Match score", v.score!=null?`${v.score}%${v.skillsScore!=null&&v.skillsScore!==v.score?` (skills alone ${v.skillsScore}%)`:""}`:"—"],
+    ["Skills you matched", (v.matched&&v.matched.length)?v.matched.join(", "):"—"],
+    ["Skills you're missing", (v.missing&&v.missing.length)?v.missing.join(", "):"—"],
+    ["Cap-exempt", v.capX?"Yes — no lottery, files year-round":"No / unknown"],
+    ["H-1B sponsorship", spTxt],
+    ["E-Verify", ev===true?"Yes":ev===false?"No — blocks STEM OPT extension":"Not checked"],
+    ["Applied on", v.appliedDate?`${v.appliedDate} (${daysSince(v.appliedDate)} days ago)`:"Not applied"],
+    ["Stage", v.stage||"—"],
+    ["Interview date", v.interviewDate||"Not set"],
+    ["Follow-up", needsFollowUp(v)?`Yes — ${daysSince(v.appliedDate)} days with no movement`:"Not due"],
+    ["Notes", v.notes||"—"],
+    ["Snapshot taken", v.savedAt?new Date(v.savedAt).toLocaleString():"—"]
+  ];
+  return `<div class="jd" style="margin-top:8px;max-height:none">
+    <div class="jdl">FULL DETAILS</div>
+    <div style="display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:13px;white-space:normal">
+      ${rows.map(([k,val])=>`<div style="color:var(--mut);font-family:var(--mono);font-size:11.5px;white-space:nowrap">${esc(k)}</div><div style="color:var(--text);word-break:break-word">${esc(String(val==null?"—":val))}</div>`).join("")}
+    </div>
+    <div style="margin-top:12px"><a class="abtn sm" href="${esc(v.url)}" target="_blank" rel="noreferrer">Open original posting ${ic('ext')}</a></div>
+  </div>`;
+}
+function renderAppsList(){
+  const box=document.getElementById("appsList");if(!box)return;
+  let entries=appEntries();
+  // Enrich saved JD from the currently-loaded list if the live copy is fuller, and persist it.
+  let changed=false;
+  entries.forEach(([id,v])=>{const live=st.jobs.find(j=>String(j.id)===String(id));if(live&&(live.jd||"").length>(v.jd||"").length){v.jd=live.jd;changed=true;}});
+  if(changed) saveApps();
+  const q=appsQuery.trim().toLowerCase();
+  entries=entries.filter(([id,v])=>{
+    if(appsStage!=="all"){ if(!v.applied)return false; if((v.stage||"Applied")!==appsStage)return false; }
+    if(q){const hay=(v.title+" "+v.company+" "+v.ats+" "+v.location+" "+(v.stage||"")).toLowerCase();if(!hay.includes(q))return false;}
+    return true;
+  });
+  entries.sort((a,b)=>String(b[1].appliedDate||"").localeCompare(String(a[1].appliedDate||"")));
+  box.innerHTML = entries.length ? entries.map(([id,v])=>appCardHtml(id,v)).join("") : '<div class="empty">No matches. Clear the search or apply to a role.</div>';
+}
+function openApps(){
+  const c=counts();
+  document.getElementById("modalRoot").innerHTML=`
+  <div class="overlay" data-close="1"><div class="modal" style="max-width:620px;padding:0">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;padding:22px 24px 14px;border-bottom:1px solid var(--line)">
+      <div><div class="mkick">MY APPLICATIONS</div><div class="mtitle" style="margin:4px 0 0">${c.ap} applied · ${c.sv} JDs saved</div>
+        <div id="diskBadge" style="font-family:var(--mono);font-size:11px;margin-top:6px"></div></div>
+      <button class="mx" style="position:static" data-close="1">×</button>
+    </div>
+    <div style="padding:13px 18px;border-bottom:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <div class="searchWrap" style="flex:1;min-width:180px;padding:8px 12px">🔍 <input id="appsSearch" placeholder="Search your applications…" value="${esc(appsQuery)}"></div>
+      <select id="appsStageF" style="width:auto">
+        <option value="all">All stages</option>
+        ${STAGES.map(s=>`<option value="${esc(s)}"${appsStage===s?" selected":""}>${esc(s)}</option>`).join("")}
+      </select>
+      <button class="gbtn" id="appsExpandAll">▤ Show all details</button>
+      <button class="gbtn" id="appsBackup">⤓ Backup</button>
+      <label class="up" style="padding:9px 12px;cursor:pointer">⇪ Restore<input type="file" id="appsRestore" accept="application/json,.json" style="display:none"></label>
+    </div>
+    <div id="appsList" style="padding:18px;overflow:auto;display:flex;flex-direction:column;gap:12px;max-height:60vh"></div>
+  </div></div>`;
+  const root=document.getElementById("modalRoot");
+  root.querySelectorAll('[data-close]').forEach(x=>x.addEventListener("click",e=>{if(e.target.dataset.close)closeModal();}));
+  root.querySelector("#appsSearch").addEventListener("input",e=>{appsQuery=e.target.value;renderAppsList();});
+  root.querySelector("#appsStageF").addEventListener("change",e=>{appsStage=e.target.value;renderAppsList();});
+  root.querySelector("#appsExpandAll").addEventListener("click",e=>{
+    const ids=appEntries().map(([id])=>id);
+    const anyClosed=ids.some(id=>!appsDetail[id]);
+    ids.forEach(id=>appsDetail[id]=anyClosed);
+    e.target.textContent=anyClosed?"▤ Hide all details":"▤ Show all details";
+    renderAppsList();
+  });
+  root.querySelector("#appsBackup").addEventListener("click",backupToFile);
+  root.querySelector("#appsRestore").addEventListener("change",restoreFromFile);
+  const box=root.querySelector("#appsList");
+  box.addEventListener("click",e=>{
+    const vw=e.target.closest("[data-appview]"); if(vw){const id=vw.dataset.appview;appsExpanded[id]=!appsExpanded[id];renderAppsList();return;}
+    const dv=e.target.closest("[data-appdetail]"); if(dv){const id=dv.dataset.appdetail;appsDetail[id]=!appsDetail[id];renderAppsList();return;}
+    const us=e.target.closest("[data-unsave]"); if(us){const id=us.dataset.unsave;if(st.apps[id]){st.apps[id].savedJD=false;if(!st.apps[id].applied)delete st.apps[id];saveApps();}openApps();renderList();renderStats();return;}
+    const ua=e.target.closest("[data-unapply]"); if(ua){const id=ua.dataset.unapply;delete st.apps[id];saveApps();openApps();renderList();renderStats();return;}
+  });
+  box.addEventListener("change",e=>{
+    const sel=e.target.closest("[data-drawer-stage]");
+    if(sel){const id=sel.dataset.drawerStage;if(st.apps[id]){st.apps[id].stage=sel.value;saveApps();renderAppsList();renderList();}return;}
+    const dt=e.target.closest("[data-idate]");
+    if(dt){const id=dt.dataset.idate;if(st.apps[id]){st.apps[id].interviewDate=dt.value;saveApps();}return;}
+    const evs=e.target.closest("[data-everify]");
+    if(evs){const id=evs.dataset.everify;const co=normCo(st.apps[id].company);
+      if(evs.value==="")delete st.everify[co]; else st.everify[co]=(evs.value==="yes");
+      lset(LS.everify,st.everify);pushDisk();renderAppsList();renderList();return;}
+  });
+  box.addEventListener("input",e=>{const n=e.target.closest("[data-note]");if(n){const id=n.dataset.note;if(st.apps[id]){st.apps[id].notes=n.value;saveApps();}}});
+  renderAppsList(); updateDiskBadge();
+}
+
+/* ============================ WIRE EVENTS ============================ */
+function wire(){
+  const $=id=>document.getElementById(id);
+  $("btn-fetch").addEventListener("click",openApiModal);
+  $("btn-api").addEventListener("click",openApiModal);
+  $("btn-apps").addEventListener("click",openApps);
+  $("btn-reset").addEventListener("click",()=>{if(confirm("Reset all applied + saved data? This cannot be undone.")){st.apps={};saveApps();renderList();renderStats();}});
+  $("btn-resume").addEventListener("click",()=>{const p=$("resumePanel");p.style.display=p.style.display==="none"?"block":"none";});
+
+  $("resumeBox").addEventListener("input",e=>{st.resume=e.target.value;lset(LS.resume,st.resume);pushDisk();renderList();renderStats();});
+  $("resumeSample").addEventListener("click",()=>{st.resume=DEFAULT_RESUME;lset(LS.resume,st.resume);$("resumeBox").value=DEFAULT_RESUME;renderList();renderStats();});
+  $("resumeClear").addEventListener("click",()=>{st.resume="";lset(LS.resume,"");$("resumeBox").value="";renderList();renderStats();});
+  $("resumeUp").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{st.resume=String(r.result||"");lset(LS.resume,st.resume);$("resumeBox").value=st.resume;renderList();renderStats();};r.readAsText(f);});
+
+  $("q").addEventListener("input",e=>{st.f.q=e.target.value;renderList();});
+  $("minMatch").addEventListener("input",e=>{st.f.minMatch=+e.target.value;$("mmlbl").textContent=e.target.value;renderList();});
+  $("loc").addEventListener("change",e=>{st.f.loc=e.target.value;renderList();});
+  $("ats").addEventListener("change",e=>{st.f.ats=e.target.value;renderList();});
+  $("status").addEventListener("change",e=>{st.f.status=e.target.value;renderList();});
+  $("sort").addEventListener("change",e=>{st.f.sort=e.target.value;renderList();});
+
+  const chipToggle=(containerId,key,attr)=>{$(containerId).addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const v=b.dataset[attr];const arr=st.f[key];const i=arr.indexOf(v);if(i>=0)arr.splice(i,1);else arr.push(v);b.classList.toggle("on");renderList();});};
+  chipToggle("levelChips","level","level");
+  chipToggle("expChips","exp","exp");
+  chipToggle("arrChips","arr","arr");
+  $("postedChips").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;st.f.posted=+b.dataset.posted;$("postedChips").querySelectorAll("button").forEach(x=>x.classList.remove("on"));b.classList.add("on");renderList();});
+  $("salaryChip").addEventListener("click",e=>{st.f.salaryOnly=!st.f.salaryOnly;e.target.classList.toggle("on");renderList();});
+
+  $("newChip").addEventListener("click",e=>{st.f.newOnly=!st.f.newOnly;e.target.classList.toggle("on");renderList();});
+  $("capChip").addEventListener("click",e=>{st.f.capOnly=!st.f.capOnly;e.target.classList.toggle("on");renderList();});
+  $("sponsorF").addEventListener("change",e=>{st.f.sponsor=e.target.value;renderList();});
+  $("btn-funnel").addEventListener("click",openFunnel);
+  $("btn-me").addEventListener("click",openMe);
+  $("clearF").addEventListener("click",()=>{st.f={q:"",minMatch:0,arr:[],ats:"",loc:"",level:[],exp:[],posted:0,salaryOnly:false,status:"all",sort:"match",newOnly:false,capOnly:false,sponsor:"any"};shell();});
+
+  $("list").addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const id=b.dataset.id;const act=b.dataset.act;
+    if(act==="view"){st.expanded[id]=!st.expanded[id];renderList();return;}
+    if(act==="dismiss"){st.dismissed[id]=true;lset(LS.dismissed,st.dismissed);pushDisk();renderList();return;}
+    const job=jobById(id);if(!job)return;
+    if(act==="prep"){buildPrepPack(job);return;}   // link still opens the posting
+    if(act==="apply"){const cur=st.apps[id]||{};
+      if(cur.applied){cur.applied=false;st.apps[id]=cur;saveApps();renderList();renderStats();}
+      else{st.apps[id]=Object.assign(cur,{applied:true,appliedDate:cur.appliedDate||new Date().toISOString().slice(0,10),stage:cur.stage||"Applied",...snapshotJob(job)});saveApps();renderList();renderStats();if(!cur.savedJD)openSaveJDPrompt(id,job);}
+    }
+    else if(act==="save"){const cur=st.apps[id]||{};cur.savedJD=!cur.savedJD;Object.assign(cur,{...snapshotJob(job)});st.apps[id]=cur;saveApps();renderList();renderStats();}
+  });
+  $("list").addEventListener("change",e=>{const sel=e.target.closest(".stageSel");if(!sel)return;const id=sel.dataset.stageId;if(st.apps[id]){st.apps[id].stage=sel.value;saveApps();renderList();}});
+  $("btn-csv").addEventListener("click",exportCSV);
+}
+
+/* Everything worth keeping about a role at the moment you engage with it.
+   Job listings vanish; this snapshot is what you'll still have in 3 months. */
+function snapshotJob(job){
+  return {title:job.title,company:job.company,url:job.url,ats:job.ats,location:job.location,
+    arr:job.arr,salary:job.salary,jd:job.jd,
+    score:job.score,skillsScore:job.skillsScore,matched:job.matched||[],missing:job.missing||[],
+    skills:job.skills||[],level:job.level,exp:job.exp,postedAt:job.postedAt,
+    capX:job.capX,sponsor:job.sp?job.sp.state:"unknown",
+    sponsorLast:job.sp?job.sp.last:null,sponsorRate:job.sp?job.sp.initRate:null,
+    sponsorTotal:job.sp?job.sp.total:null,
+    savedAt:new Date().toISOString()};
+}
+
+/* ============================ MY PROFILE (apply-prep source) ============================ */
+const ME_FIELDS=[
+  {k:"fullName",l:"Full name"},{k:"email",l:"Email"},{k:"phone",l:"Phone"},
+  {k:"city",l:"City / location"},{k:"linkedin",l:"LinkedIn URL"},{k:"portfolio",l:"Portfolio / GitHub URL"},
+  {k:"workAuth",l:"Work authorization (short)"},{k:"sponsorshipAnswer",l:"Sponsorship question — your standard answer",big:true},
+  {k:"relocation",l:"Relocation / remote preference"},{k:"availability",l:"Availability / notice period"},
+  {k:"headline",l:"Professional headline"},{k:"bio",l:"Short bio / summary",big:true}
+];
+function openMe(){
+  const m=st.me||{};
+  document.getElementById("modalRoot").innerHTML=`
+  <div class="overlay" data-close="1"><div class="modal" style="max-width:560px">
+    <button class="mx" data-close="1">×</button>
+    <div class="mkick">MY PROFILE</div>
+    <div class="mtitle">Fill once, reuse on every application</div>
+    <div class="note">Used to build your apply-prep pack. Stored only on your machine. Nothing here is auto-submitted anywhere — you always paste and click Submit yourself.</div>
+    ${ME_FIELDS.map(f=>`<div class="field"><label>${esc(f.l)}</label>${f.big
+      ? `<textarea id="me-${f.k}" style="min-height:70px">${esc(m[f.k]||"")}</textarea>`
+      : `<input id="me-${f.k}" value="${esc(m[f.k]||"")}">`}</div>`).join("")}
+    <div style="display:flex;flex-direction:column;gap:9px;margin-top:18px">
+      <button class="mp" id="meSave">Save profile</button>
+      <button class="mg" data-close="1">Close</button>
+    </div>
+  </div></div>`;
+  const root=document.getElementById("modalRoot");
+  root.querySelectorAll('[data-close]').forEach(x=>x.addEventListener("click",e=>{if(e.target.dataset.close)closeModal();}));
+  root.querySelector("#meSave").addEventListener("click",()=>{
+    const o={}; ME_FIELDS.forEach(f=>{o[f.k]=root.querySelector("#me-"+f.k).value.trim();});
+    st.me=o; lset(LS.me,st.me); pushDisk(); closeModal();
+  });
+}
+/* Tailored summary: reorders YOUR real skills to lead with the ones this posting asks for.
+   It never invents anything — only skills already matched from your resume are used. */
+function tailoredSummary(job){
+  const m=st.me||{};
+  const lead=(job.matched||[]).slice(0,6).join(", ");
+  const head=m.headline||"Data Analyst";
+  if(!lead) return (m.bio||"").trim();
+  return `${head} with hands-on experience in ${lead}. Applying for ${job.title} at ${job.company}.`;
+}
+function prepFields(job){
+  const m=st.me||{};
+  const out=[];
+  ME_FIELDS.forEach(f=>{ if(m[f.k]) out.push([f.l,m[f.k]]); });
+  out.push(["Tailored summary (this role)",tailoredSummary(job)]);
+  if((job.matched||[]).length) out.push(["Keywords this posting wants (you have these)",job.matched.join(", ")]);
+  out.push(["Why this role (starter)",`I'm drawn to ${job.company}'s ${job.title} role because it centres on ${(job.matched||[]).slice(0,3).join(", ")||"work I do daily"} — the core of what I do.`]);
+  return out;
+}
+function buildPrepPack(job){
+  const rows=prepFields(job);
+  if(!Object.keys(st.me||{}).length){
+    document.getElementById("modalRoot").innerHTML=`
+    <div class="overlay" data-close="1"><div class="modal" style="max-width:420px">
+      <button class="mx" data-close="1">×</button>
+      <div class="mkick">APPLY PREP</div><div class="mtitle">Set up your profile first</div>
+      <div class="note">Fill in your details once (name, email, sponsorship answer, etc.) and every Apply click will hand you a ready-to-paste pack.</div>
+      <div style="display:flex;flex-direction:column;gap:9px;margin-top:16px">
+        <button class="mp" id="goMe">Open My Profile</button><button class="mg" data-close="1">Not now</button>
+      </div></div></div>`;
+    const r=document.getElementById("modalRoot");
+    r.querySelectorAll('[data-close]').forEach(x=>x.addEventListener("click",e=>{if(e.target.dataset.close)closeModal();}));
+    r.querySelector("#goMe").addEventListener("click",openMe);
+    return;
+  }
+  const plain=rows.map(([l,v])=>l+": "+v).join("\n");
+  try{ navigator.clipboard&&navigator.clipboard.writeText(plain); }catch(e){}
+  document.getElementById("modalRoot").innerHTML=`
+  <div class="overlay" data-close="1"><div class="modal" style="max-width:560px;padding:0">
+    <div style="padding:20px 24px 12px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:flex-start">
+      <div><div class="mkick">APPLY PREP · COPIED TO CLIPBOARD</div>
+        <div class="mtitle" style="margin:6px 0 0;font-size:19px">${esc(job.title)}</div>
+        <div class="meta">${esc(job.company)} · ${esc(job.ats)}</div></div>
+      <button class="mx" style="position:static" data-close="1">×</button>
+    </div>
+    <div style="padding:16px 20px;overflow:auto;max-height:56vh;display:flex;flex-direction:column;gap:8px">
+      ${rows.map((r,i)=>`<div class="savedcard" style="padding:11px 13px">
+        <div style="display:flex;justify-content:space-between;gap:10px;align-items:center">
+          <div class="flabel" style="margin:0">${esc(r[0])}</div>
+          <button class="abtn sm" data-copy="${i}" style="padding:5px 10px;font-size:12px">Copy</button>
+        </div>
+        <div style="margin-top:6px;font-size:13.5px;color:var(--text);white-space:pre-wrap;word-break:break-word">${esc(r[1])}</div>
+      </div>`).join("")}
+    </div>
+    <div style="padding:12px 20px 18px;border-top:1px solid var(--line)">
+      <div class="note" style="margin:0 0 10px">The posting opened in a new tab. Paste these in, answer anything role-specific, and submit it yourself.</div>
+      <button class="ms" id="markApplied">${ic('check')} I submitted this — mark as applied</button>
+    </div>
+  </div></div>`;
+  const root=document.getElementById("modalRoot");
+  root.querySelectorAll('[data-close]').forEach(x=>x.addEventListener("click",e=>{if(e.target.dataset.close)closeModal();}));
+  root.querySelectorAll("[data-copy]").forEach(b=>b.addEventListener("click",()=>{
+    const v=rows[+b.dataset.copy][1];
+    try{navigator.clipboard.writeText(v);b.textContent="Copied ✓";setTimeout(()=>b.textContent="Copy",1200);}catch(e){}
+  }));
+  root.querySelector("#markApplied").addEventListener("click",()=>{
+    const cur=st.apps[job.id]||{};
+    st.apps[job.id]=Object.assign(cur,{applied:true,appliedDate:cur.appliedDate||new Date().toISOString().slice(0,10),
+      stage:cur.stage||"Applied",...snapshotJob(job)});
+    saveApps();closeModal();renderList();renderStats();
+  });
+}
+
+/* ============================ FUNNEL DASHBOARD ============================ */
+function daysSince(d){ if(!d)return null; return Math.floor((Date.now()-new Date(d+"T00:00:00").getTime())/864e5); }
+function needsFollowUp(v){ const d=daysSince(v.appliedDate); return v.applied && (v.stage||"Applied")==="Applied" && d!=null && d>=7; }
+function openFunnel(){
+  const all=Object.values(st.apps).filter(a=>a.applied);
+  const byStage={}; STAGES.forEach(s=>byStage[s]=0);
+  all.forEach(a=>{const s=a.stage||"Applied"; byStage[s]=(byStage[s]||0)+1;});
+  const responded=all.filter(a=>["Phone screen","Onsite","Offer","Rejected"].includes(a.stage||"")).length;
+  const interviews=all.filter(a=>["Phone screen","Onsite","Offer"].includes(a.stage||"")).length;
+  const respRate=all.length?Math.round(responded/all.length*100):0;
+  const intRate=all.length?Math.round(interviews/all.length*100):0;
+  const bySrc={}; all.forEach(a=>{const k=a.ats||"—";bySrc[k]=bySrc[k]||{n:0,i:0};bySrc[k].n++;if(["Phone screen","Onsite","Offer"].includes(a.stage||""))bySrc[k].i++;});
+  const followUps=all.filter(needsFollowUp).length;
+  const monthKeys=Object.keys(st.spend).sort();
+  const totalSpend=monthKeys.reduce((s,k)=>s+st.spend[k],0);
+  const max=Math.max(1,...STAGES.map(s=>byStage[s]||0));
+  document.getElementById("modalRoot").innerHTML=`
+  <div class="overlay" data-close="1"><div class="modal" style="max-width:620px;padding:0">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;padding:22px 24px 16px;border-bottom:1px solid var(--line)">
+      <div><div class="mkick">MY FUNNEL</div><div class="mtitle" style="margin:4px 0 0">${all.length} applications tracked</div></div>
+      <button class="mx" style="position:static" data-close="1">×</button>
+    </div>
+    <div style="padding:20px;overflow:auto;max-height:70vh">
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px">
+        <div class="stat"><div class="v" style="color:var(--gold)">${respRate}%</div><div class="l">Response rate</div></div>
+        <div class="stat"><div class="v" style="color:var(--teal)">${intRate}%</div><div class="l">Interview rate</div></div>
+        <div class="stat"><div class="v">${followUps}</div><div class="l">Need follow-up</div></div>
+        <div class="stat"><div class="v" style="color:#cdb87a">$${totalSpend.toFixed(2)}</div><div class="l">Fetch spend</div></div>
+      </div>
+      <div class="flabel">Pipeline</div>
+      ${STAGES.map(s=>`<div style="display:flex;align-items:center;gap:10px;margin-bottom:7px">
+        <div style="width:96px;font-size:12.5px;color:var(--mut)">${esc(s)}</div>
+        <div style="flex:1;height:22px;background:#2c313a;border-radius:5px;overflow:hidden">
+          <div style="height:100%;width:${Math.round((byStage[s]||0)/max*100)}%;background:${s==="Offer"?"var(--green)":s==="Rejected"?"var(--orange)":"var(--teal)"};opacity:.8"></div>
+        </div>
+        <div style="width:28px;text-align:right;font-family:var(--mono);font-size:12.5px">${byStage[s]||0}</div>
+      </div>`).join("")}
+      <div class="flabel" style="margin-top:20px">Interview rate by ATS / source</div>
+      ${Object.keys(bySrc).length?Object.entries(bySrc).sort((a,b)=>b[1].n-a[1].n).map(([k,v])=>`
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
+          <div style="width:120px;font-size:12.5px;color:var(--mut)">${esc(k)}</div>
+          <div style="flex:1;font-family:var(--mono);font-size:12.5px">${v.i}/${v.n} → <b style="color:${v.i?"#8fd093":"#6b6f78"}">${v.n?Math.round(v.i/v.n*100):0}%</b></div>
+        </div>`).join(""):'<div class="note">No data yet.</div>'}
+      ${monthKeys.length?`<div class="flabel" style="margin-top:20px">Apify spend by month</div>
+        ${monthKeys.map(k=>`<div style="display:flex;gap:10px;font-family:var(--mono);font-size:12.5px;margin-bottom:4px"><div style="width:80px;color:var(--mut)">${esc(k)}</div><div>$${st.spend[k].toFixed(2)}</div></div>`).join("")}`:""}
+      <div class="note" style="margin-top:18px">Response rate counts anything that moved past “Applied”. Keep stages current in My Applications for this to mean anything.</div>
+    </div>
+  </div></div>`;
+  const root=document.getElementById("modalRoot");
+  root.querySelectorAll('[data-close]').forEach(x=>x.addEventListener("click",e=>{if(e.target.dataset.close)closeModal();}));
+}
+
+/* ============================ CSV EXPORT ============================ */
+function exportCSV(){
+  const head=["Title","Company","ATS","Location","Arrangement","Salary","Status","Stage","Applied date","Days since","Interview date","Needs follow-up","Cap-exempt","E-Verify","Notes","Saved JD","URL"];
+  const rows=[head];
+  Object.entries(st.apps).filter(([,v])=>v.applied||v.savedJD).forEach(([id,v])=>{
+    const ev=st.everify[normCo(v.company)];
+    rows.push([v.title,v.company,v.ats,v.location,v.arr||"",v.salary,v.applied?"Applied":"Saved only",v.stage||"",v.appliedDate||"",
+      (daysSince(v.appliedDate)??""),v.interviewDate||"",needsFollowUp(v)?"Yes":"",isCapExempt(v.company)?"Yes":"",
+      ev===true?"Yes":ev===false?"No":"",(v.notes||"").replace(/\n/g," "),v.savedJD?"Yes":"No",v.url]);
+  });
+  if(rows.length===1){alert("No applications or saved JDs to export yet.");return;}
+  const csv="\ufeff"+rows.map(r=>r.map(c=>'"'+String(c==null?"":c).replace(/"/g,'""')+'"').join(",")).join("\r\n");
+  const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");a.href=url;a.download="analysts-desk-applications.csv";document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+
+/* ============================ BOOT ============================ */
+(async function init(){
+  // Sponsorship data cached from a previous session (may be absent or too big to cache).
+  try{ const cached=lget("adesk.sponsors",null); if(cached&&cached.employers){SPONSORS=cached.employers;sponsorsMeta=cached.meta||null;} }catch(e){}
+  // If running behind server.js, the disk file is the source of truth.
+  try{
+    const r=await fetch("/api/db",{method:"GET"});
+    if(r.ok){
+      const d=await r.json();
+      diskMode=true; lastDiskState="ok";
+      if(d&&typeof d==="object"){
+        if(d.apps&&Object.keys(d.apps).length) st.apps=d.apps;
+        if(d.resume) st.resume=d.resume;
+        if(d.search) st.search=Object.assign({},st.search,d.search);
+        if(d.token) st.token=d.token;
+        if(d.seen) st.seen=d.seen;
+        if(d.dismissed) st.dismissed=d.dismissed;
+        if(d.blocklist) st.blocklist=d.blocklist;
+        if(d.profiles) st.profiles=d.profiles;
+        if(d.spend) st.spend=d.spend;
+        if(d.everify) st.everify=d.everify;
+        if(d.me) st.me=d.me;
+        if(typeof d.autofetch==="boolean") st.autofetch=d.autofetch;
+        lset(LS.apps,st.apps);lset(LS.resume,st.resume);lset(LS.search,st.search);lset(LS.token,st.token);
+        lset(LS.seen,st.seen);lset(LS.dismissed,st.dismissed);lset(LS.blocklist,st.blocklist);
+        lset(LS.profiles,st.profiles);lset(LS.spend,st.spend);lset(LS.everify,st.everify);lset(LS.me,st.me);
+      }
+    }
+    // If server.js exposes sponsors.json next to it, use it (no size limit, no upload needed).
+    if(!SPONSORS){ try{ const sr=await fetch("sponsors.json"); if(sr.ok){const sd=await sr.json();SPONSORS=sd.employers||sd;sponsorsMeta=sd.meta||{generatedAt:sd.generatedAt};} }catch(e){} }
+  }catch(e){ diskMode=false; }
+  shell();
+  updateDiskBadge();
+  // Auto-fetch: at most once per calendar day, opt-in, only when a token exists.
+  if(st.autofetch && st.token){
+    const today=new Date().toISOString().slice(0,10);
+    const last=st.fetched?String(st.fetched).slice(0,10):"";
+    if(last!==today){
+      const bar=document.getElementById("footer");
+      if(bar)bar.innerHTML='<span class="spin"></span> Auto-fetching today\'s roles…';
+      await doFetch(null);
+      renderTopMeta();
+    }
+  }
+})();
+</script>
+</body>
+</html>
